@@ -20,15 +20,13 @@
   </header>
 
   <main class="admin-wrap">
-    <!-- 1. Дизайн -->
     <section class="admin-card">
       <h2>1. Выбор дизайна</h2>
       <div class="theme-picker" id="theme-picker"></div>
     </section>
 
-    <!-- 2. Основные данные -->
     <section class="admin-card">
-      <h2>2. Основные настройки и интеграция</h2>
+      <h2>2. Основные настройки, фото и интеграция</h2>
       <div class="admin-grid-2">
         <div class="admin-field"><label>Имя 1 (например, Алиса)</label><input id="c-name1" /></div>
         <div class="admin-field"><label>Имя 2 (например, Максим)</label><input id="c-name2" /></div>
@@ -36,6 +34,8 @@
         <div class="admin-field"><label>День недели</label><input id="c-dayOfWeek" /></div>
         <div class="admin-field"><label>Время начала</label><input id="c-time" /></div>
         <div class="admin-field"><label>Дата и время для таймера (ISO)</label><input id="c-weddingDate" placeholder="2027-10-22T15:00:00" /></div>
+        <div class="admin-field"><label>Главное фото молодожёнов (путь / имя файла)</label><input id="p-hero" placeholder="photos/hero.jpg" /></div>
+        <div class="admin-field"><label>Второе фото (блок места проведения)</label><input id="p-secondary" placeholder="photos/couple.jpg" /></div>
       </div>
       <div class="admin-field"><label>Приветственная фраза</label><input id="c-tagline" /></div>
       <div class="admin-grid-2">
@@ -44,7 +44,6 @@
       </div>
     </section>
 
-    <!-- 3. Конструктор разделов -->
     <section class="admin-card">
       <h2>3. Разделы сайта</h2>
       <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
@@ -59,21 +58,18 @@
       <div id="sections-list"></div>
     </section>
 
-    <!-- 4. Общие вопросы анкеты -->
     <section class="admin-card">
       <h2>4. Общие вопросы анкеты (RSVP)</h2>
       <button class="admin-btn secondary" style="margin-bottom:14px;" onclick="addGlobalQuestion()">+ Добавить общий вопрос</button>
       <div id="questions-list"></div>
     </section>
 
-    <!-- 5. Гости -->
     <section class="admin-card">
-      <h2>5. Список гостей</h2>
+      <h2>5. Список гостей (индивидуальные вопросы — всегда текст)</h2>
       <button class="admin-btn secondary" style="margin-bottom:14px;" onclick="addGuest()">+ Добавить гостя / пару</button>
       <div id="guests-list"></div>
     </section>
 
-    <!-- 6. Генератор ссылок -->
     <section class="admin-card">
       <h2>6. Персональные ссылки для гостей</h2>
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
@@ -86,10 +82,10 @@
 
   <script>
     const THEMES = [
-      { id: 'lavender', name: 'Lavender Romance', desc: 'Акварель, каллиграфия, классическая симметрия', colors: ['#e7e0f4', '#7c67ad', '#4b3d6b'] },
-      { id: 'sage', name: 'Sage Botanical', desc: 'Шалфейный минимализм и сплит-экран', colors: ['#b5c7b2', '#5f785c', '#f9fbf8'] },
-      { id: 'scrapbook', name: 'Scrapbook Doodles', desc: 'Бумага, скотч, наклон и игривые шрифты', colors: ['#fbf3e4', '#e06d53', '#4f9da6'] },
-      { id: 'pop', name: 'Bold Pop Romance', desc: 'Алое сердце, бегущая строка, поп-арт', colors: ['#f5f2e6', '#e01a1a', '#5c5e31'] }
+      { id: 'lavender', name: 'Lavender Romance', desc: 'Атлас, мрамор, арка с фото, каллиграфия', colors: ['#ece6f7', '#866dc2', '#423266'] },
+      { id: 'sage', name: 'Sage Botanical', desc: 'Насыщенная ботаника, листья, сплит-портрет', colors: ['#98b393', '#4e6c4a', '#ebf2e8'] },
+      { id: 'scrapbook', name: 'Scrapbook Party', desc: 'Детский праздник, гирлянды, конфетти, полароид', colors: ['#fff2cc', '#ff595e', '#4ecdc4'] },
+      { id: 'pop', name: 'Bold Pop Romance', desc: 'Плотный поп-арт, бегущая строка, рамка с фото', colors: ['#f4efd9', '#e01a1a', '#5c5e31'] }
     ];
 
     const PRESETS = {
@@ -114,12 +110,14 @@
           baseUrl: window.location.href.replace('admin.html', ''),
           gasUrl: '',
           weddingDate: '2027-10-22T15:00:00',
+          photos: { hero: 'photos/hero.jpg', secondary: 'photos/couple.jpg' },
           couple: { name1: 'Алиса', name2: 'Максим', displayDate: '22 октября 2027', dayOfWeek: 'Пятница', time: '15:00', tagline: 'Будем счастливы разделить этот день с вами!' },
           sections: [],
           questions: [],
           guests: []
         };
       }
+      if (!state.photos) state.photos = { hero: '', secondary: '' };
       renderAll();
     }
 
@@ -132,8 +130,7 @@
     }
 
     function renderThemes() {
-      const box = document.getElementById('theme-picker');
-      box.innerHTML = THEMES.map(t => `
+      document.getElementById('theme-picker').innerHTML = THEMES.map(t => `
         <div class="theme-option ${state.theme === t.id ? 'active' : ''}" onclick="setTheme('${t.id}')">
           <strong>${t.name}</strong>
           <p style="font-size:0.8rem;color:#5b6478;margin-top:4px;">${t.desc}</p>
@@ -150,6 +147,8 @@
         ['c-dayOfWeek', () => state.couple.dayOfWeek, v => state.couple.dayOfWeek = v],
         ['c-time', () => state.couple.time, v => state.couple.time = v],
         ['c-weddingDate', () => state.weddingDate, v => state.weddingDate = v],
+        ['p-hero', () => state.photos.hero, v => state.photos.hero = v],
+        ['p-secondary', () => state.photos.secondary, v => state.photos.secondary = v],
         ['c-tagline', () => state.couple.tagline, v => state.couple.tagline = v],
         ['c-baseUrl', () => state.baseUrl, v => state.baseUrl = v],
         ['c-gasUrl', () => state.gasUrl, v => state.gasUrl = v]
@@ -162,8 +161,7 @@
     }
 
     function renderSections() {
-      const box = document.getElementById('sections-list');
-      box.innerHTML = (state.sections || []).map((s, idx) => `
+      document.getElementById('sections-list').innerHTML = (state.sections || []).map((s, idx) => `
         <div class="admin-list-item">
           <div class="admin-list-head">
             <label style="display:flex;align-items:center;gap:8px;font-weight:600;">
@@ -206,8 +204,7 @@
     }
 
     function renderQuestions() {
-      const box = document.getElementById('questions-list');
-      box.innerHTML = (state.questions || []).map((q, idx) => `
+      document.getElementById('questions-list').innerHTML = (state.questions || []).map((q, idx) => `
         <div class="admin-list-item">
           <div class="admin-list-head">
             <strong>Вопрос ${idx + 1}</strong>
@@ -232,8 +229,7 @@
     }
 
     function renderGuests() {
-      const box = document.getElementById('guests-list');
-      box.innerHTML = (state.guests || []).map((g, idx) => `
+      document.getElementById('guests-list').innerHTML = (state.guests || []).map((g, idx) => `
         <div class="admin-list-item">
           <div class="admin-list-head">
             <strong>${esc(g.name || 'Новый гость')}</strong>
@@ -250,10 +246,10 @@
           </div>
           <div class="admin-field"><label>Обращение в тексте (например: Дорогой Иван!)</label><input value="${esc(g.greeting||'')}" oninput="state.guests[${idx}].greeting=this.value" /></div>
           <div style="margin-top:8px;">
-            <button class="admin-btn secondary" onclick="addCustomQuestion(${idx})">+ Индивидуальный вопрос</button>
+            <button class="admin-btn secondary" onclick="addCustomQuestion(${idx})">+ Индивидуальный текстовый вопрос</button>
             ${(g.customQuestions || []).map((cq, qIdx) => `
               <div style="display:flex;gap:8px;margin-top:8px;">
-                <input style="flex:1;padding:8px;border:1px solid #d5dae6;border-radius:8px;" value="${esc(cq.label)}" oninput="state.guests[${idx}].customQuestions[${qIdx}].label=this.value" placeholder="Текст вопроса" />
+                <input style="flex:1;padding:8px;border:1px solid #d5dae6;border-radius:8px;" value="${esc(cq.label)}" oninput="state.guests[${idx}].customQuestions[${qIdx}].label=this.value;state.guests[${idx}].customQuestions[${qIdx}].type='text'" placeholder="Текст индивидуального вопроса" />
                 <button class="admin-btn danger" onclick="state.guests[${idx}].customQuestions.splice(${qIdx},1);renderGuests()">×</button>
               </div>`).join('')}
           </div>
@@ -265,7 +261,7 @@
     }
     function addCustomQuestion(gIdx) {
       if (!state.guests[gIdx].customQuestions) state.guests[gIdx].customQuestions = [];
-      state.guests[gIdx].customQuestions.push({ id: 'cq_' + Date.now(), label: '', type: 'text', options: [] });
+      state.guests[gIdx].customQuestions.push({ id: 'cq_' + Date.now(), label: '', type: 'text' });
       renderGuests();
     }
 
@@ -297,8 +293,14 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = ev => {
-        try { state = JSON.parse(ev.target.result); renderAll(); alert('Настройки загружены!'); }
-        catch { alert('Ошибка чтения JSON файла.'); }
+        try {
+          state = JSON.parse(ev.target.result);
+          if (!state.photos) state.photos = { hero: '', secondary: '' };
+          renderAll();
+          alert('Настройки загружены!');
+        } catch {
+          alert('Ошибка чтения JSON файла.');
+        }
       };
       reader.readAsText(file);
     };
