@@ -1,0 +1,168 @@
+{
+  "theme": "scrapbook",
+  "baseUrl": "https://ваш-логин.github.io/wedding/",
+  "gasUrl": "https://script.google.com/macros/s/AKfycbw5FzWHgoECIByvw_tRtIATyiIJq8_vwfWAhD99_lF_WmeYrmg4yKYGvaDXMIhQmlmiiw/exec",
+  "weddingDate": "2027-07-31T17:00:00",
+  "couple": {
+    "name1": "Мария",
+    "name2": "Женя",
+    "displayDate": "31 июля 2027",
+    "dayOfWeek": "Суббота",
+    "time": "17:00",
+    "tagline": "Будем счастливы разделить наш самый незабываемый день вместе с вами!"
+  },
+  "sections": [
+    {
+      "id": "hero",
+      "type": "hero",
+      "title": "Главный экран",
+      "enabled": true,
+      "data": {
+        "subtitle": "Приглашение на свадьбу"
+      }
+    },
+    {
+      "id": "countdown",
+      "type": "countdown",
+      "title": "До свадьбы осталось",
+      "enabled": true,
+      "data": {
+        "text": "Мы уже считаем дни до нашей встречи!"
+      }
+    },
+    {
+      "id": "timing",
+      "type": "timing",
+      "title": "Тайминг дня",
+      "enabled": true,
+      "data": {
+        "items": [
+          {
+            "time": "15:00",
+            "event": "Сбор гостей",
+            "desc": "Фуршет, шампанское и приятное знакомство"
+          },
+          {
+            "time": "16:00",
+            "event": "Церемония",
+            "desc": "Трогательный момент, где мы скажем друг другу «Да»"
+          },
+          {
+            "time": "17:00",
+            "event": "Банкет",
+            "desc": "Ужин, тосты, танцы и море улыбок"
+          },
+          {
+            "time": "22:00",
+            "event": "Свадебный торт",
+            "desc": "Сладкий финал вечера и бенгальские огни"
+          }
+        ]
+      }
+    },
+    {
+      "id": "location",
+      "type": "location",
+      "title": "Место проведения",
+      "enabled": true,
+      "data": {
+        "place": "Загородный комплекс «Лесная сказка»",
+        "address": "ул. Парковая, 12, зал «Оранжерея»",
+        "note": "На территории есть бесплатная парковка для гостей.",
+        "mapUrl": "https://yandex.ru/maps/",
+        "mapButton": "Открыть на карте"
+      }
+    },
+    {
+      "id": "dresscode",
+      "type": "dresscode",
+      "title": "Дресс-код",
+      "enabled": true,
+      "data": {
+        "text": "Мы будем очень рады, если вы поддержите цветовую гамму нашего праздника. Главное — чтобы вам было удобно танцевать!",
+        "colors": [
+          "#9b8ec4",
+          "#d8cfe8",
+          "#a8bba2",
+          "#f5f0e6",
+          "#4a4e3d"
+        ]
+      }
+    },
+    {
+      "id": "rsvp",
+      "type": "rsvp",
+      "title": "Анкета гостя",
+      "enabled": true,
+      "data": {
+        "text": "Пожалуйста, подтвердите своё присутствие до 1 апреля 2027 года.",
+        "buttonText": "Отправить ответ"
+      }
+    },
+    {
+      "title": "Пожелания по подаркам",
+      "type": "custom",
+      "enabled": true,
+      "data": {
+        "text": "Мы будем рады любому вкладу в наше свадебное путешествие! Пожалуйста, не дарите огромные букеты — лучше по одному цветку от каждого."
+      },
+      "id": "gifts_1797496759574"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q_attendance",
+      "label": "Сможете ли присутствовать?",
+      "type": "select",
+      "options": [
+        "Да, с удовольствием!",
+        "К сожалению, не смогу",
+        "Отвечу позже"
+      ],
+      "required": true
+    },
+    {
+      "id": "q_drinks",
+      "label": "Что предпочитаете из напитков?",
+      "type": "checkbox",
+      "options": [
+        "Шампанское",
+        "Белое вино",
+        "Красное вино",
+        "Крепкий алкоголь",
+        "Безалкогольные напитки"
+      ],
+      "required": false
+    },
+    {
+      "id": "q_allergy",
+      "label": "Есть ли пищевые аллергии или ограничения?",
+      "type": "text",
+      "options": [],
+      "required": false
+    },
+    {
+      "id": "q_song",
+      "label": "Какой трек обязательно должен прозвучать на танцполе?",
+      "type": "text",
+      "options": [],
+      "required": false
+    }
+  ],
+  "guests": [
+    {
+      "id": "margarita_i_andrey",
+      "name": "Маргарита и Андрей",
+      "greeting": "Дорогие Марго и Дюша!",
+      "plusOne": true,
+      "customQuestions": []
+    },
+    {
+      "id": "daria_i_urii",
+      "name": "Дарья и Юрий",
+      "greeting": "Дорогие Дарья и Юрий!",
+      "plusOne": true,
+      "customQuestions": []
+    }
+  ]
+}

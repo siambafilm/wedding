@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Админ-панель — Конструктор приглашения</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="admin-body">
+  <header class="admin-header">
+    <h1>Конструктор свадебного приглашения</h1>
+    <div class="admin-actions">
+      <label class="admin-btn secondary" style="cursor:pointer;">
+        Загрузить data.json
+        <input type="file" id="import-json" accept=".json" style="display:none;" />
+      </label>
+      <button class="admin-btn success" id="export-json">Сохранить в data.json</button>
+    </div>
+  </header>
+
+  <main class="admin-wrap">
+    <!-- 1. Дизайн -->
+    <section class="admin-card">
+      <h2>1. Выбор дизайна</h2>
+      <div class="theme-picker" id="theme-picker"></div>
+    </section>
+
+    <!-- 2. Основные данные -->
+    <section class="admin-card">
+      <h2>2. Основные настройки и интеграция</h2>
+      <div class="admin-grid-2">
+        <div class="admin-field"><label>Имя 1 (например, Алиса)</label><input id="c-name1" /></div>
+        <div class="admin-field"><label>Имя 2 (например, Максим)</label><input id="c-name2" /></div>
+        <div class="admin-field"><label>Дата текстом (22 октября 2027)</label><input id="c-displayDate" /></div>
+        <div class="admin-field"><label>День недели</label><input id="c-dayOfWeek" /></div>
+        <div class="admin-field"><label>Время начала</label><input id="c-time" /></div>
+        <div class="admin-field"><label>Дата и время для таймера (ISO)</label><input id="c-weddingDate" placeholder="2027-10-22T15:00:00" /></div>
+      </div>
+      <div class="admin-field"><label>Приветственная фраза</label><input id="c-tagline" /></div>
+      <div class="admin-grid-2">
+        <div class="admin-field"><label>Базовый URL сайта (для ссылок гостям)</label><input id="c-baseUrl" placeholder="https://example.github.io/wedding/" /></div>
+        <div class="admin-field"><label>Web App URL от Google Apps Script (для анкеты)</label><input id="c-gasUrl" placeholder="https://script.google.com/macros/s/.../exec" /></div>
+      </div>
+    </section>
+
+    <!-- 3. Конструктор разделов -->
+    <section class="admin-card">
+      <h2>3. Разделы сайта</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+        <button class="admin-btn secondary" onclick="addPresetSection('lovestory')">+ История пары</button>
+        <button class="admin-btn secondary" onclick="addPresetSection('gifts')">+ Пожелания по подаркам</button>
+        <button class="admin-btn secondary" onclick="addPresetSection('transfer')">+ Трансфер и отель</button>
+        <button class="admin-btn secondary" onclick="addPresetSection('contacts')">+ Контакты организатора</button>
+        <button class="admin-btn secondary" onclick="addPresetSection('rules')">+ Правила (18+ без детей)</button>
+        <button class="admin-btn secondary" onclick="addPresetSection('chat')">+ Чат гостей (Telegram)</button>
+        <button class="admin-btn secondary" onclick="addPresetSection('custom')">+ Свой блок</button>
+      </div>
+      <div id="sections-list"></div>
+    </section>
+
+    <!-- 4. Общие вопросы анкеты -->
+    <section class="admin-card">
+      <h2>4. Общие вопросы анкеты (RSVP)</h2>
+      <button class="admin-btn secondary" style="margin-bottom:14px;" onclick="addGlobalQuestion()">+ Добавить общий вопрос</button>
+      <div id="questions-list"></div>
+    </section>
+
+    <!-- 5. Гости -->
+    <section class="admin-card">
+      <h2>5. Список гостей</h2>
+      <button class="admin-btn secondary" style="margin-bottom:14px;" onclick="addGuest()">+ Добавить гостя / пару</button>
+      <div id="guests-list"></div>
+    </section>
+
+    <!-- 6. Генератор ссылок -->
+    <section class="admin-card">
+      <h2>6. Персональные ссылки для гостей</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+        <button class="admin-btn" onclick="generateLinks()">Сгенерировать ссылки</button>
+        <button class="admin-btn secondary" onclick="copyAllLinks()">Скопировать все списком</button>
+      </div>
+      <div id="links-output"></div>
+    </section>
+  </main>
+
+  <script>
+    const THEMES = [
+      { id: 'lavender', name: 'Lavender Romance', desc: 'Акварель, каллиграфия, классическая симметрия', colors: ['#e7e0f4', '#7c67ad', '#4b3d6b'] },
+      { id: 'sage', name: 'Sage Botanical', desc: 'Шалфейный минимализм и сплит-экран', colors: ['#b5c7b2', '#5f785c', '#f9fbf8'] },
+      { id: 'scrapbook', name: 'Scrapbook Doodles', desc: 'Бумага, скотч, наклон и игривые шрифты', colors: ['#fbf3e4', '#e06d53', '#4f9da6'] },
+      { id: 'pop', name: 'Bold Pop Romance', desc: 'Алое сердце, бегущая строка, поп-арт', colors: ['#f5f2e6', '#e01a1a', '#5c5e31'] }
+    ];
+
+    const PRESETS = {
+      lovestory: { title: 'Наша история', type: 'custom', enabled: true, data: { text: 'Мы познакомились случайно, и с тех пор каждый день стал особенным приключением...' } },
+      gifts: { title: 'Пожелания по подаркам', type: 'custom', enabled: true, data: { text: 'Мы будем рады любому вкладу в наше свадебное путешествие! Пожалуйста, не дарите живые цветы — лучше бутылочку любимого вина.' } },
+      transfer: { title: 'Трансфер и проживание', type: 'custom', enabled: true, data: { text: 'Для гостей из других городов мы забронировали номера со скидкой. От центра города пойдёт комфортный автобус.' } },
+      contacts: { title: 'Контакты организатора', type: 'custom', enabled: true, data: { text: 'По всем вопросам в день свадьбы звоните нашему координатору Анне: +7 (999) 000-00-00' } },
+      rules: { title: 'Небольшая просьба', type: 'custom', enabled: true, data: { text: 'Формат нашего праздника — 18+ (без детей), чтобы вы могли по-настоящему отдохнуть и повеселиться.' } },
+      chat: { title: 'Чат гостей', type: 'custom', enabled: true, data: { text: 'Присоединяйтесь к нашему Telegram-каналу, чтобы делиться фото и общаться до свадьбы!', linkUrl: 'https://t.me/', linkLabel: 'Вступить в чат' } },
+      custom: { title: 'Новый раздел', type: 'custom', enabled: true, data: { text: 'Введите текст раздела...' } }
+    };
+
+    let state = null;
+
+    async function init() {
+      try {
+        const res = await fetch('data.json?_=' + Date.now());
+        state = await res.json();
+      } catch {
+        state = {
+          theme: 'lavender',
+          baseUrl: window.location.href.replace('admin.html', ''),
+          gasUrl: '',
+          weddingDate: '2027-10-22T15:00:00',
+          couple: { name1: 'Алиса', name2: 'Максим', displayDate: '22 октября 2027', dayOfWeek: 'Пятница', time: '15:00', tagline: 'Будем счастливы разделить этот день с вами!' },
+          sections: [],
+          questions: [],
+          guests: []
+        };
+      }
+      renderAll();
+    }
+
+    function renderAll() {
+      renderThemes();
+      bindBasicFields();
+      renderSections();
+      renderQuestions();
+      renderGuests();
+    }
+
+    function renderThemes() {
+      const box = document.getElementById('theme-picker');
+      box.innerHTML = THEMES.map(t => `
+        <div class="theme-option ${state.theme === t.id ? 'active' : ''}" onclick="setTheme('${t.id}')">
+          <strong>${t.name}</strong>
+          <p style="font-size:0.8rem;color:#5b6478;margin-top:4px;">${t.desc}</p>
+          <div class="theme-swatch-row">${t.colors.map(c => `<span style="background:${c}"></span>`).join('')}</div>
+        </div>`).join('');
+    }
+    function setTheme(id) { state.theme = id; renderThemes(); }
+
+    function bindBasicFields() {
+      const map = [
+        ['c-name1', () => state.couple.name1, v => state.couple.name1 = v],
+        ['c-name2', () => state.couple.name2, v => state.couple.name2 = v],
+        ['c-displayDate', () => state.couple.displayDate, v => state.couple.displayDate = v],
+        ['c-dayOfWeek', () => state.couple.dayOfWeek, v => state.couple.dayOfWeek = v],
+        ['c-time', () => state.couple.time, v => state.couple.time = v],
+        ['c-weddingDate', () => state.weddingDate, v => state.weddingDate = v],
+        ['c-tagline', () => state.couple.tagline, v => state.couple.tagline = v],
+        ['c-baseUrl', () => state.baseUrl, v => state.baseUrl = v],
+        ['c-gasUrl', () => state.gasUrl, v => state.gasUrl = v]
+      ];
+      map.forEach(([id, get, set]) => {
+        const el = document.getElementById(id);
+        el.value = get() || '';
+        el.oninput = e => set(e.target.value);
+      });
+    }
+
+    function renderSections() {
+      const box = document.getElementById('sections-list');
+      box.innerHTML = (state.sections || []).map((s, idx) => `
+        <div class="admin-list-item">
+          <div class="admin-list-head">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:600;">
+              <input type="checkbox" ${s.enabled !== false ? 'checked' : ''} onchange="state.sections[${idx}].enabled=this.checked" />
+              <span>${esc(s.title)} <small style="color:#6b7280;">(${s.type})</small></span>
+            </label>
+            <div style="display:flex;gap:6px;">
+              <button class="admin-btn secondary" onclick="moveSection(${idx}, -1)">↑</button>
+              <button class="admin-btn secondary" onclick="moveSection(${idx}, 1)">↓</button>
+              <button class="admin-btn danger" onclick="state.sections.splice(${idx},1);renderSections()">Удалить</button>
+            </div>
+          </div>
+          <div class="admin-field"><label>Заголовок раздела</label><input value="${esc(s.title)}" oninput="state.sections[${idx}].title=this.value" /></div>
+          ${s.data && 'text' in s.data ? `<div class="admin-field"><label>Текст</label><textarea rows="2" oninput="state.sections[${idx}].data.text=this.value">${esc(s.data.text)}</textarea></div>` : ''}
+          ${s.type === 'location' ? `
+            <div class="admin-grid-2">
+              <div class="admin-field"><label>Название места</label><input value="${esc(s.data.place||'')}" oninput="state.sections[${idx}].data.place=this.value" /></div>
+              <div class="admin-field"><label>Адрес</label><input value="${esc(s.data.address||'')}" oninput="state.sections[${idx}].data.address=this.value" /></div>
+              <div class="admin-field"><label>Ссылка на карту</label><input value="${esc(s.data.mapUrl||'')}" oninput="state.sections[${idx}].data.mapUrl=this.value" /></div>
+            </div>` : ''}
+          ${s.type === 'dresscode' ? `<div class="admin-field"><label>Цвета через запятую (HEX)</label><input value="${esc((s.data.colors||[]).join(', '))}" oninput="state.sections[${idx}].data.colors=this.value.split(',').map(x=>x.trim()).filter(Boolean)" /></div>` : ''}
+          ${s.data && 'linkUrl' in s.data ? `
+            <div class="admin-grid-2">
+              <div class="admin-field"><label>Ссылка</label><input value="${esc(s.data.linkUrl||'')}" oninput="state.sections[${idx}].data.linkUrl=this.value" /></div>
+              <div class="admin-field"><label>Текст кнопки</label><input value="${esc(s.data.linkLabel||'')}" oninput="state.sections[${idx}].data.linkLabel=this.value" /></div>
+            </div>` : ''}
+        </div>`).join('');
+    }
+    function moveSection(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= state.sections.length) return;
+      [state.sections[idx], state.sections[target]] = [state.sections[target], state.sections[idx]];
+      renderSections();
+    }
+    function addPresetSection(key) {
+      const p = JSON.parse(JSON.stringify(PRESETS[key]));
+      p.id = key + '_' + Date.now();
+      state.sections.push(p);
+      renderSections();
+    }
+
+    function renderQuestions() {
+      const box = document.getElementById('questions-list');
+      box.innerHTML = (state.questions || []).map((q, idx) => `
+        <div class="admin-list-item">
+          <div class="admin-list-head">
+            <strong>Вопрос ${idx + 1}</strong>
+            <button class="admin-btn danger" onclick="state.questions.splice(${idx},1);renderQuestions()">Удалить</button>
+          </div>
+          <div class="admin-grid-2">
+            <div class="admin-field"><label>Текст вопроса</label><input value="${esc(q.label)}" oninput="state.questions[${idx}].label=this.value" /></div>
+            <div class="admin-field"><label>Тип поля</label>
+              <select onchange="state.questions[${idx}].type=this.value;renderQuestions()">
+                <option value="text" ${q.type==='text'?'selected':''}>Текст</option>
+                <option value="select" ${q.type==='select'?'selected':''}>Выпадающий список</option>
+                <option value="checkbox" ${q.type==='checkbox'?'selected':''}>Галочки (несколько)</option>
+              </select>
+            </div>
+          </div>
+          ${q.type !== 'text' ? `<div class="admin-field"><label>Варианты (через запятую)</label><input value="${esc((q.options||[]).join(', '))}" oninput="state.questions[${idx}].options=this.value.split(',').map(x=>x.trim()).filter(Boolean)" /></div>` : ''}
+        </div>`).join('');
+    }
+    function addGlobalQuestion() {
+      state.questions.push({ id: 'q_' + Date.now(), label: 'Новый вопрос', type: 'text', options: [], required: false });
+      renderQuestions();
+    }
+
+    function renderGuests() {
+      const box = document.getElementById('guests-list');
+      box.innerHTML = (state.guests || []).map((g, idx) => `
+        <div class="admin-list-item">
+          <div class="admin-list-head">
+            <strong>${esc(g.name || 'Новый гость')}</strong>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <label style="font-size:0.85rem;display:flex;gap:5px;align-items:center;">
+                <input type="checkbox" ${g.plusOne?'checked':''} onchange="state.guests[${idx}].plusOne=this.checked" /> +1 (на двоих)
+              </label>
+              <button class="admin-btn danger" onclick="state.guests.splice(${idx},1);renderGuests()">Удалить</button>
+            </div>
+          </div>
+          <div class="admin-grid-2">
+            <div class="admin-field"><label>Имя гостя / пары</label><input value="${esc(g.name)}" oninput="state.guests[${idx}].name=this.value" /></div>
+            <div class="admin-field"><label>ID для ссылки (латиница)</label><input value="${esc(g.id)}" oninput="state.guests[${idx}].id=this.value" /></div>
+          </div>
+          <div class="admin-field"><label>Обращение в тексте (например: Дорогой Иван!)</label><input value="${esc(g.greeting||'')}" oninput="state.guests[${idx}].greeting=this.value" /></div>
+          <div style="margin-top:8px;">
+            <button class="admin-btn secondary" onclick="addCustomQuestion(${idx})">+ Индивидуальный вопрос</button>
+            ${(g.customQuestions || []).map((cq, qIdx) => `
+              <div style="display:flex;gap:8px;margin-top:8px;">
+                <input style="flex:1;padding:8px;border:1px solid #d5dae6;border-radius:8px;" value="${esc(cq.label)}" oninput="state.guests[${idx}].customQuestions[${qIdx}].label=this.value" placeholder="Текст вопроса" />
+                <button class="admin-btn danger" onclick="state.guests[${idx}].customQuestions.splice(${qIdx},1);renderGuests()">×</button>
+              </div>`).join('')}
+          </div>
+        </div>`).join('');
+    }
+    function addGuest() {
+      state.guests.push({ id: 'guest-' + Date.now().toString().slice(-4), name: '', greeting: '', plusOne: false, customQuestions: [] });
+      renderGuests();
+    }
+    function addCustomQuestion(gIdx) {
+      if (!state.guests[gIdx].customQuestions) state.guests[gIdx].customQuestions = [];
+      state.guests[gIdx].customQuestions.push({ id: 'cq_' + Date.now(), label: '', type: 'text', options: [] });
+      renderGuests();
+    }
+
+    function generateLinks() {
+      const base = (state.baseUrl || '').replace(/\/?$/, '/');
+      const rows = (state.guests || []).map(g => {
+        const url = `${base}?id=${encodeURIComponent(g.id)}`;
+        return `<tr><td><strong>${esc(g.name)}</strong></td><td>${url}</td><td><button class="admin-btn secondary" onclick="navigator.clipboard.writeText('${url}')">Скопировать</button></td></tr>`;
+      }).join('');
+      document.getElementById('links-output').innerHTML = `<table class="links-table"><thead><tr><th>Гость</th><th>Ссылка</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+    function copyAllLinks() {
+      const base = (state.baseUrl || '').replace(/\/?$/, '/');
+      const text = (state.guests || []).map(g => `${g.name}: ${base}?id=${encodeURIComponent(g.id)}`).join('\n');
+      navigator.clipboard.writeText(text);
+      alert('Все ссылки скопированы в буфер обмена!');
+    }
+
+    document.getElementById('export-json').onclick = () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'data.json';
+      a.click();
+    };
+
+    document.getElementById('import-json').onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try { state = JSON.parse(ev.target.result); renderAll(); alert('Настройки загружены!'); }
+        catch { alert('Ошибка чтения JSON файла.'); }
+      };
+      reader.readAsText(file);
+    };
+
+    function esc(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    init();
+  </script>
+</body>
+</html>

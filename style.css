@@ -1,0 +1,803 @@
+/* ===== ОБЩИЙ СБРОС И БАЗА ===== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background-color 0.4s ease, color 0.4s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { max-width: 100%; display: block; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font-family: inherit; }
+
+.container {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Анимации появления при скролле */
+.reveal {
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Секции */
+.invite-section {
+  padding: 72px 0;
+  position: relative;
+}
+
+.section-title {
+  text-align: center;
+  margin-bottom: 28px;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  line-height: 1.2;
+}
+
+.section-subtitle {
+  text-align: center;
+  max-width: 620px;
+  margin: 0 auto 32px;
+  line-height: 1.65;
+  opacity: 0.9;
+}
+
+.guest-banner {
+  text-align: center;
+  padding: 18px 24px;
+  margin: 0 auto 24px;
+  max-width: 680px;
+}
+
+.guest-banner h2 {
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  margin-bottom: 6px;
+}
+
+/* Таймер */
+.countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(64px, 120px));
+  justify-content: center;
+  gap: 14px;
+  margin-top: 20px;
+}
+.countdown-item {
+  text-align: center;
+  padding: 18px 10px;
+}
+.countdown-num {
+  display: block;
+  font-size: clamp(1.7rem, 4vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1;
+}
+.countdown-label {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+}
+
+/* Тайминг */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+.timeline-item {
+  display: grid;
+  grid-template-columns: 95px 1fr;
+  gap: 18px;
+  align-items: start;
+  padding: 20px 24px;
+}
+.timeline-time {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.timeline-event {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.timeline-desc {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+/* Локация и общие карточки */
+.card-box {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 36px 28px;
+  text-align: center;
+}
+.card-box h3 {
+  font-size: 1.45rem;
+  margin-bottom: 10px;
+}
+.card-box p {
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+
+/* Палитра дресс-кода */
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+.swatch {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+/* Кнопки */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 28px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0); }
+
+/* Форма RSVP */
+.rsvp-form {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  text-align: left;
+}
+.form-group label.field-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.form-group input[type="text"],
+.form-group input[type="tel"],
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 12px 14px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+}
+.checkbox-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.94rem;
+}
+.custom-q-block {
+  padding: 18px;
+  margin-top: 6px;
+}
+.custom-q-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 9px;
+  margin-bottom: 10px;
+}
+.rsvp-status {
+  text-align: center;
+  padding: 14px 18px;
+  font-weight: 600;
+  margin-top: 12px;
+  display: none;
+}
+.rsvp-status.show { display: block; }
+
+/* Футер */
+.invite-footer {
+  text-align: center;
+  padding: 32px 20px 48px;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+/* ============================================================
+   ТЕМА 1: LAVENDER ROMANCE (Акварель, каллиграфия, симметрия)
+   ============================================================ */
+body[data-theme="lavender"] {
+  font-family: 'Montserrat', sans-serif;
+  background: radial-gradient(circle at 15% 12%, rgba(164, 145, 211, 0.28), transparent 40%),
+              radial-gradient(circle at 88% 82%, rgba(139, 118, 198, 0.26), transparent 42%),
+              linear-gradient(180deg, #f1edf9 0%, #e7e0f4 50%, #f3effa 100%);
+  color: #3f3654;
+}
+
+body[data-theme="lavender"] .hero-section {
+  min-height: 92vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 60px 20px;
+  position: relative;
+}
+body[data-theme="lavender"] .hero-card {
+  max-width: 720px;
+  padding: 56px 36px;
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(134, 116, 178, 0.28);
+  border-radius: 28px;
+  box-shadow: 0 24px 60px rgba(96, 77, 143, 0.12);
+}
+body[data-theme="lavender"] .couple-names {
+  font-family: 'Great Vibes', cursive;
+  font-size: clamp(3.6rem, 9vw, 6.2rem);
+  font-weight: 400;
+  line-height: 1.05;
+  color: #4b3d6b;
+  margin: 10px 0 24px;
+}
+body[data-theme="lavender"] .couple-amp {
+  display: block;
+  font-size: 0.55em;
+  color: #7c67ad;
+  margin: -6px 0;
+}
+body[data-theme="lavender"] .date-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 20px auto;
+  max-width: 420px;
+}
+body[data-theme="lavender"] .date-side {
+  flex: 1;
+  border-top: 1px solid #8b7ab5;
+  border-bottom: 1px solid #8b7ab5;
+  padding: 6px 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+body[data-theme="lavender"] .date-big {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 3.1rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #4b3d6b;
+}
+body[data-theme="lavender"] .section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #4b3d6b;
+}
+body[data-theme="lavender"] .card-box,
+body[data-theme="lavender"] .timeline-item,
+body[data-theme="lavender"] .countdown-item {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(134, 116, 178, 0.25);
+  border-radius: 20px;
+  box-shadow: 0 12px 30px rgba(96, 77, 143, 0.08);
+}
+body[data-theme="lavender"] .btn {
+  background: linear-gradient(135deg, #7c67ad, #5d4a8a);
+  color: #fff;
+  border-radius: 999px;
+  box-shadow: 0 10px 22px rgba(93, 74, 138, 0.28);
+}
+body[data-theme="lavender"] .form-group input[type="text"],
+body[data-theme="lavender"] .form-group input[type="tel"],
+body[data-theme="lavender"] .form-group select,
+body[data-theme="lavender"] .form-group textarea {
+  background: #fff;
+  border: 1px solid #cfc4e6;
+  border-radius: 12px;
+  color: #3f3654;
+}
+body[data-theme="lavender"] .custom-q-block {
+  background: rgba(124, 103, 173, 0.08);
+  border-radius: 14px;
+  border: 1px dashed #8e7abd;
+}
+body[data-theme="lavender"] .custom-q-badge {
+  background: #7c67ad;
+  color: #fff;
+  border-radius: 999px;
+}
+
+/* ============================================================
+   ТЕМА 2: SAGE BOTANICAL (Шалфейный минимализм, сплит-экран)
+   ============================================================ */
+body[data-theme="sage"] {
+  font-family: 'Montserrat', sans-serif;
+  background: #f9fbf8;
+  color: #2c382b;
+}
+body[data-theme="sage"] .hero-section {
+  min-height: 92vh;
+  display: flex;
+  align-items: stretch;
+  padding: 0;
+}
+body[data-theme="sage"] .hero-card {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  min-height: 92vh;
+}
+body[data-theme="sage"] .hero-main-col {
+  background: #b5c7b2;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 60px clamp(28px, 6vw, 80px);
+  text-align: left;
+}
+body[data-theme="sage"] .hero-deco-col {
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+  border-left: 1px solid #dfe7dd;
+  position: relative;
+}
+body[data-theme="sage"] .couple-names {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(3rem, 6.5vw, 5rem);
+  font-weight: 500;
+  line-height: 1.05;
+  margin: 14px 0 22px;
+  color: #ffffff;
+}
+body[data-theme="sage"] .couple-amp {
+  font-style: italic;
+  font-weight: 400;
+  margin: 0 8px;
+}
+body[data-theme="sage"] .date-divider {
+  border-top: 1px solid rgba(255, 255, 255, 0.7);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+  padding: 12px 0;
+  margin: 16px 0 22px;
+  display: inline-flex;
+  gap: 18px;
+  align-items: baseline;
+}
+body[data-theme="sage"] .date-big {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.2rem;
+}
+body[data-theme="sage"] .section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: clamp(1.7rem, 3.5vw, 2.3rem);
+  color: #465a44;
+}
+body[data-theme="sage"] .card-box,
+body[data-theme="sage"] .timeline-item,
+body[data-theme="sage"] .countdown-item {
+  background: #ffffff;
+  border: 1px solid #d9e3d7;
+  border-radius: 2px;
+}
+body[data-theme="sage"] .timeline-item {
+  border-left: 4px solid #8ea88a;
+}
+body[data-theme="sage"] .btn {
+  background: #5f785c;
+  color: #ffffff;
+  border-radius: 2px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+body[data-theme="sage"] .form-group input[type="text"],
+body[data-theme="sage"] .form-group input[type="tel"],
+body[data-theme="sage"] .form-group select,
+body[data-theme="sage"] .form-group textarea {
+  background: #f9fbf8;
+  border: 1px solid #c5d4c2;
+  border-radius: 2px;
+}
+body[data-theme="sage"] .custom-q-block {
+  background: #eef3ec;
+  border-left: 3px solid #5f785c;
+}
+body[data-theme="sage"] .custom-q-badge {
+  background: #5f785c;
+  color: #fff;
+}
+
+/* ============================================================
+   ТЕМА 3: SCRAPBOOK DOODLES (Коллаж, скотч, игривые шрифты)
+   ============================================================ */
+body[data-theme="scrapbook"] {
+  font-family: 'Nunito', sans-serif;
+  background-color: #fbf3e4;
+  background-image: radial-gradient(#e6d5b8 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+  color: #3d352e;
+}
+body[data-theme="scrapbook"] .hero-section {
+  min-height: 90vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+}
+body[data-theme="scrapbook"] .hero-card {
+  background: #ffffff;
+  max-width: 680px;
+  padding: 52px 36px;
+  text-align: center;
+  border: 2px solid #e6d7be;
+  box-shadow: 8px 10px 0 rgba(214, 179, 132, 0.35);
+  transform: rotate(-1.2deg);
+  position: relative;
+}
+body[data-theme="scrapbook"] .hero-card::before,
+body[data-theme="scrapbook"] .hero-card::after {
+  content: "";
+  position: absolute;
+  width: 110px;
+  height: 30px;
+  background: rgba(235, 206, 152, 0.65);
+  top: -14px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+body[data-theme="scrapbook"] .hero-card::before { left: 24px; transform: rotate(-18deg); }
+body[data-theme="scrapbook"] .hero-card::after { right: 24px; transform: rotate(15deg); }
+body[data-theme="scrapbook"] .couple-names {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(3.4rem, 9vw, 5.6rem);
+  font-weight: 700;
+  color: #e06d53;
+  line-height: 1;
+  margin: 12px 0;
+}
+body[data-theme="scrapbook"] .couple-amp {
+  color: #4f9da6;
+  margin: 0 8px;
+}
+body[data-theme="scrapbook"] .date-big {
+  font-family: 'Caveat', cursive;
+  font-size: 2.6rem;
+  color: #4f9da6;
+  display: inline-block;
+  padding: 2px 14px;
+  background: #fff3c4;
+  border-radius: 12px;
+  transform: rotate(1.5deg);
+}
+body[data-theme="scrapbook"] .section-title {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(2.4rem, 5vw, 3.3rem);
+  color: #e06d53;
+}
+body[data-theme="scrapbook"] .card-box,
+body[data-theme="scrapbook"] .timeline-item,
+body[data-theme="scrapbook"] .countdown-item {
+  background: #ffffff;
+  border: 2px dashed #d8c3a5;
+  border-radius: 18px;
+  box-shadow: 4px 6px 0 rgba(79, 157, 166, 0.16);
+}
+body[data-theme="scrapbook"] .timeline-item:nth-child(odd) { transform: rotate(-0.6deg); }
+body[data-theme="scrapbook"] .timeline-item:nth-child(even) { transform: rotate(0.6deg); }
+body[data-theme="scrapbook"] .btn {
+  background: #e06d53;
+  color: #fff;
+  border-radius: 999px;
+  box-shadow: 0 5px 0 #b84d35;
+}
+body[data-theme="scrapbook"] .form-group input[type="text"],
+body[data-theme="scrapbook"] .form-group input[type="tel"],
+body[data-theme="scrapbook"] .form-group select,
+body[data-theme="scrapbook"] .form-group textarea {
+  background: #fffdf8;
+  border: 2px solid #e2cfa9;
+  border-radius: 14px;
+}
+body[data-theme="scrapbook"] .custom-q-block {
+  background: #fff5dc;
+  border-radius: 14px;
+  border: 2px dotted #e06d53;
+}
+body[data-theme="scrapbook"] .custom-q-badge {
+  background: #4f9da6;
+  color: #fff;
+  border-radius: 999px;
+}
+
+/* ============================================================
+   ТЕМА 4: BOLD POP ROMANCE (Поп-арт, алое сердце, оливковый)
+   ============================================================ */
+body[data-theme="pop"] {
+  font-family: 'Montserrat', sans-serif;
+  background: #f5f2e6;
+  color: #1f1e1a;
+}
+body[data-theme="pop"] .marquee-strip {
+  background: #5c5e31;
+  color: #fff3b0;
+  padding: 10px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+body[data-theme="pop"] .marquee-track {
+  display: inline-block;
+  animation: marquee 18s linear infinite;
+}
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+body[data-theme="pop"] .hero-section {
+  min-height: 88vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 60px 20px;
+}
+body[data-theme="pop"] .hero-card {
+  max-width: 720px;
+  padding: 40px 28px;
+  position: relative;
+}
+body[data-theme="pop"] .couple-names {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(3rem, 8vw, 5.2rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #1f1e1a;
+  margin-bottom: 18px;
+}
+body[data-theme="pop"] .pop-heart {
+  width: 170px;
+  height: 150px;
+  margin: 0 auto 18px;
+  fill: #e01a1a;
+  filter: drop-shadow(0 12px 24px rgba(224, 26, 26, 0.25));
+  animation: heartbeat 2.2s ease-in-out infinite;
+}
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.07); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.05); }
+}
+body[data-theme="pop"] .date-big {
+  display: inline-block;
+  background: #5c5e31;
+  color: #fff3b0;
+  font-family: 'Caveat', cursive;
+  font-size: 2.3rem;
+  padding: 6px 36px;
+  border-radius: 999px;
+  transform: rotate(-1.5deg);
+}
+body[data-theme="pop"] .section-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  color: #1f1e1a;
+}
+body[data-theme="pop"] .card-box,
+body[data-theme="pop"] .timeline-item,
+body[data-theme="pop"] .countdown-item {
+  background: #fffdf5;
+  border: 2.5px solid #1f1e1a;
+  border-radius: 24px;
+  box-shadow: 6px 6px 0 #5c5e31;
+}
+body[data-theme="pop"] .btn {
+  background: #e01a1a;
+  color: #fff;
+  border-radius: 999px;
+  border: 2.5px solid #1f1e1a;
+  box-shadow: 4px 4px 0 #1f1e1a;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+body[data-theme="pop"] .form-group input[type="text"],
+body[data-theme="pop"] .form-group input[type="tel"],
+body[data-theme="pop"] .form-group select,
+body[data-theme="pop"] .form-group textarea {
+  background: #fff;
+  border: 2px solid #1f1e1a;
+  border-radius: 14px;
+}
+body[data-theme="pop"] .custom-q-block {
+  background: #fff0a8;
+  border: 2px solid #1f1e1a;
+  border-radius: 16px;
+}
+body[data-theme="pop"] .custom-q-badge {
+  background: #e01a1a;
+  color: #fff;
+  border-radius: 999px;
+}
+
+/* ===== АДАПТИВ ===== */
+@media (max-width: 768px) {
+  body[data-theme="sage"] .hero-card {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  body[data-theme="sage"] .hero-deco-col {
+    display: none;
+  }
+  .timeline-item {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .countdown-grid {
+    grid-template-columns: repeat(2, minmax(100px, 140px));
+  }
+}
+
+/* ===== СТИЛИ АДМИН-ПАНЕЛИ (admin.html) ===== */
+.admin-body {
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #f3f4f8;
+  color: #1f2430;
+  padding-bottom: 80px;
+}
+.admin-header {
+  background: #1f2430;
+  color: #fff;
+  padding: 20px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.admin-header h1 { font-size: 1.25rem; font-weight: 700; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.admin-wrap {
+  max-width: 1120px;
+  margin: 28px auto;
+  padding: 0 20px;
+  display: grid;
+  gap: 24px;
+}
+.admin-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+}
+.admin-card h2 {
+  font-size: 1.2rem;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eceef4;
+}
+.admin-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+.admin-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.admin-field label { font-size: 0.85rem; font-weight: 600; color: #475066; }
+.admin-field input, .admin-field select, .admin-field textarea {
+  padding: 10px 12px;
+  border: 1px solid #d5dae6;
+  border-radius: 10px;
+  font-size: 0.92rem;
+}
+.admin-btn {
+  padding: 9px 16px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  cursor: pointer;
+  background: #4f46e5;
+  color: #fff;
+  transition: opacity 0.15s ease;
+}
+.admin-btn:hover { opacity: 0.9; }
+.admin-btn.secondary { background: #e5e8f0; color: #1f2430; }
+.admin-btn.success { background: #10b981; color: #fff; }
+.admin-btn.danger { background: #ef4444; color: #fff; }
+.theme-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+.theme-option {
+  border: 2px solid #e1e5ee;
+  border-radius: 14px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.theme-option.active {
+  border-color: #4f46e5;
+  background: #f5f3ff;
+}
+.theme-swatch-row { display: flex; gap: 6px; margin-top: 10px; }
+.theme-swatch-row span { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.1); }
+.admin-list-item {
+  border: 1px solid #e3e6ef;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  background: #fafbfe;
+}
+.admin-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.links-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
+.links-table th, .links-table td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid #eceef4;
+  word-break: break-all;
+}
