@@ -21,7 +21,7 @@
 
   <main class="admin-wrap">
     <section class="admin-card">
-      <h2>1. Выбор дизайна</h2>
+      <h2>1. Выбор общей темы сайта</h2>
       <div class="theme-picker" id="theme-picker"></div>
     </section>
 
@@ -65,7 +65,7 @@
     </section>
 
     <section class="admin-card">
-      <h2>5. Список гостей (индивидуальные вопросы — всегда текст)</h2>
+      <h2>5. Список гостей (персональная тема, +1 и текстовые вопросы)</h2>
       <button class="admin-btn secondary" style="margin-bottom:14px;" onclick="addGuest()">+ Добавить гостя / пару</button>
       <div id="guests-list"></div>
     </section>
@@ -229,11 +229,13 @@
     }
 
     function renderGuests() {
-      document.getElementById('guests-list').innerHTML = (state.guests || []).map((g, idx) => `
+      document.getElementById('guests-list').innerHTML = (state.guests || []).map((g, idx) => {
+        const curTheme = g.theme || 'default';
+        return `
         <div class="admin-list-item">
           <div class="admin-list-head">
             <strong>${esc(g.name || 'Новый гость')}</strong>
-            <div style="display:flex;gap:8px;align-items:center;">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <label style="font-size:0.85rem;display:flex;gap:5px;align-items:center;">
                 <input type="checkbox" ${g.plusOne?'checked':''} onchange="state.guests[${idx}].plusOne=this.checked" /> +1 (на двоих)
               </label>
@@ -244,7 +246,19 @@
             <div class="admin-field"><label>Имя гостя / пары</label><input value="${esc(g.name)}" oninput="state.guests[${idx}].name=this.value" /></div>
             <div class="admin-field"><label>ID для ссылки (латиница)</label><input value="${esc(g.id)}" oninput="state.guests[${idx}].id=this.value" /></div>
           </div>
-          <div class="admin-field"><label>Обращение в тексте (например: Дорогой Иван!)</label><input value="${esc(g.greeting||'')}" oninput="state.guests[${idx}].greeting=this.value" /></div>
+          <div class="admin-grid-2">
+            <div class="admin-field"><label>Обращение в тексте (например: Дорогой Иван!)</label><input value="${esc(g.greeting||'')}" oninput="state.guests[${idx}].greeting=this.value" /></div>
+            <div class="admin-field">
+              <label>Тема для этого приглашения</label>
+              <select onchange="state.guests[${idx}].theme=this.value">
+                <option value="default" ${curTheme==='default'?'selected':''}>По умолчанию (общая тема сайта)</option>
+                <option value="lavender" ${curTheme==='lavender'?'selected':''}>Lavender Romance (Атлас + мрамор)</option>
+                <option value="sage" ${curTheme==='sage'?'selected':''}>Sage Botanical (Ботаника)</option>
+                <option value="scrapbook" ${curTheme==='scrapbook'?'selected':''}>Scrapbook Party (Детский праздник)</option>
+                <option value="pop" ${curTheme==='pop'?'selected':''}>Bold Pop Romance (Поп-арт)</option>
+              </select>
+            </div>
+          </div>
           <div style="margin-top:8px;">
             <button class="admin-btn secondary" onclick="addCustomQuestion(${idx})">+ Индивидуальный текстовый вопрос</button>
             ${(g.customQuestions || []).map((cq, qIdx) => `
@@ -253,10 +267,11 @@
                 <button class="admin-btn danger" onclick="state.guests[${idx}].customQuestions.splice(${qIdx},1);renderGuests()">×</button>
               </div>`).join('')}
           </div>
-        </div>`).join('');
+        </div>`;
+      }).join('');
     }
     function addGuest() {
-      state.guests.push({ id: 'guest-' + Date.now().toString().slice(-4), name: '', greeting: '', plusOne: false, customQuestions: [] });
+      state.guests.push({ id: 'guest-' + Date.now().toString().slice(-4), name: '', greeting: '', theme: 'default', plusOne: false, customQuestions: [] });
       renderGuests();
     }
     function addCustomQuestion(gIdx) {

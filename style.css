@@ -67,7 +67,7 @@ button, input, select, textarea { font-family: inherit; }
   margin-bottom: 6px;
 }
 
-/* Фото молодожёнов (универсальный fallback) */
+/* Фото молодожёнов */
 .couple-photo {
   width: 100%;
   object-fit: cover;
@@ -271,7 +271,6 @@ button, input, select, textarea { font-family: inherit; }
 body[data-theme="lavender"] {
   font-family: 'Montserrat', sans-serif;
   color: #362d4c;
-  /* Многослойный фон: атласный перелив + прожилки мрамора */
   background-color: #ece6f7;
   background-image:
     linear-gradient(125deg, rgba(255,255,255,0.68) 0%, rgba(196,178,232,0.42) 28%, rgba(255,255,255,0.78) 52%, rgba(146,125,201,0.36) 78%, rgba(246,241,255,0.85) 100%),
@@ -282,9 +281,7 @@ body[data-theme="lavender"] {
   background-attachment: fixed;
 }
 
-body[data-theme="lavender"] .hero-section {
-  padding: 28px 0 18px;
-}
+body[data-theme="lavender"] .hero-section { padding: 28px 0 18px; }
 body[data-theme="lavender"] .hero-card {
   display: grid;
   grid-template-columns: 1.08fr 0.92fr;
@@ -502,7 +499,6 @@ body[data-theme="scrapbook"] {
   font-family: 'Nunito', sans-serif;
   color: #362e29;
   background-color: #fff2cc;
-  /* Праздничное конфетти на фоне */
   background-image:
     radial-gradient(#ff6f61 3.2px, transparent 3.2px),
     radial-gradient(#4ecdc4 2.8px, transparent 2.8px),

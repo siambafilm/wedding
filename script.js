@@ -12,11 +12,18 @@
     return;
   }
 
-  const theme = config.theme || 'lavender';
+  const params = new URLSearchParams(window.location.search);
+  const guestId = params.get('id');
+  const guest = guestId ? (config.guests || []).find(g => g.id === guestId) : null;
+  const isPlusOne = guest ? Boolean(guest.plusOne) : false;
+
+  // Индивидуальная тема гостя имеет приоритет над общей темой сайта
+  const hasGuestTheme = guest && guest.theme && guest.theme !== 'default';
+  const theme = hasGuestTheme ? guest.theme : (config.theme || 'lavender');
+
   document.body.setAttribute('data-theme', theme);
   document.title = `${config.couple.name1} & ${config.couple.name2} — Приглашение на свадьбу`;
 
-  // Тематический верхний/фоновый декор
   if (theme === 'pop') {
     const phrase = `${config.couple.name1} + ${config.couple.name2} • ${config.couple.displayDate} • Любовь спасёт мир • `;
     topDeco.innerHTML = `<div class="marquee-strip"><div class="marquee-track">${phrase.repeat(8)}</div></div>`;
@@ -49,11 +56,6 @@
   } else {
     topDeco.innerHTML = '';
   }
-
-  const params = new URLSearchParams(window.location.search);
-  const guestId = params.get('id');
-  const guest = guestId ? (config.guests || []).find(g => g.id === guestId) : null;
-  const isPlusOne = guest ? Boolean(guest.plusOne) : false;
 
   const greetingText = guest
     ? (guest.greeting || (isPlusOne ? `Дорогие ${guest.name}!` : `Дорогой(ая) ${guest.name}!`))
@@ -230,7 +232,6 @@ function renderSection(sec, config, theme, greetingText, inviteVerb, guest, isPl
 
 function renderRsvpSection(sec, config, guest, isPlusOne) {
   const globalQuestions = (config.questions || []).map(q => renderField(q, 'g_', false)).join('');
-  // Индивидуальные вопросы ВСЕГДА текстовые
   const customQuestions = (guest && Array.isArray(guest.customQuestions) ? guest.customQuestions : [])
     .map(q => `<div class="custom-q-block"><span class="custom-q-badge">Личный вопрос</span>${renderField({ id: q.id, label: q.label, type: 'text', required: false }, 'c_', true)}</div>`)
     .join('');
