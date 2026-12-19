@@ -82,19 +82,32 @@ function buildGarlandSvg() {
   const colors = ['#e86f99', '#82b04b', '#f38e46', '#f6c93e', '#5aa8d6', '#a072d1', '#f28ba5', '#52b788', '#f49b39', '#4ea8de', '#e86f99', '#f6c93e'];
   let flags = '';
   const count = 14;
+
+  // Путь: M0,16 Q150,42 300,16 T600,16 T900,16 T1200,16
+  // 4 квадратичных сегмента по 300px; контрольные точки по Y: [42, -10, 42, -10]
+  const controlsY = [42, -10, 42, -10];
+  const garlandY = (x) => {
+    if (x <= 0 || x >= 1200) return 16;
+    const seg = Math.min(3, Math.floor(x / 300));
+    const t = (x - seg * 300) / 300;
+    return (1 - t) * (1 - t) * 16 + 2 * (1 - t) * t * controlsY[seg] + t * t * 16;
+  };
+
   for (let i = 0; i < count; i++) {
     const x1 = (i / count) * 1200 + 14;
     const x2 = ((i + 1) / count) * 1200 - 14;
     const xm = (x1 + x2) / 2;
-    const yTop = 18 + Math.sin((i / count) * Math.PI * 3) * 10;
-    const yBot = yTop + 42;
+    const y1 = garlandY(x1);
+    const y2 = garlandY(x2);
+    const ym = garlandY(xm);
+    const yBot = ym + 40;
     const color = colors[i % colors.length];
-    flags += `<polygon points="${x1},${yTop} ${x2},${yTop + 2} ${xm},${yBot}" fill="${color}" stroke="#3c2f23" stroke-width="2.2" stroke-linejoin="round"/>`;
+    flags += `<polygon points="${x1},${y1} ${x2},${y2} ${xm},${yBot}" fill="${color}" stroke="#3c2f23" stroke-width="2.2" stroke-linejoin="round"/>`;
   }
   return `
     <svg class="sb-garland" viewBox="0 0 1200 76" preserveAspectRatio="none">
-      <path d="M0,16 Q150,42 300,16 T600,16 T900,16 T1200,16" fill="none" stroke="#3c2f23" stroke-width="2.5"/>
       ${flags}
+      <path d="M0,16 Q150,42 300,16 T600,16 T900,16 T1200,16" fill="none" stroke="#3c2f23" stroke-width="2.5"/>
     </svg>`;
 }
 
