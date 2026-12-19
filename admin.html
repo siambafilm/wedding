@@ -42,6 +42,7 @@
     button:hover { background: #f8fafc; transform: translateY(-1px); }
     button.primary { background: #0f172a; color: #fff; border-color: #0f172a; }
     button.danger { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+    button.small { padding: 6px 10px; font-size: 0.82rem; }
     .card {
       background: #fff;
       border-radius: 16px;
@@ -52,8 +53,11 @@
     .card h2 { font-size: 1.08rem; margin-bottom: 12px; }
     .hint { font-size: 0.86rem; color: #64748b; margin-bottom: 12px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
     label { display: flex; flex-direction: column; gap: 5px; font-size: 0.88rem; font-weight: 600; }
+    label.inline { flex-direction: row; align-items: center; gap: 8px; }
+    label.inline input[type="checkbox"] { width: auto; }
     input, select, textarea {
       width: 100%;
       padding: 9px 12px;
@@ -73,6 +77,20 @@
       padding: 12px;
       margin-bottom: 10px;
       background: #f8fafc;
+    }
+    .sub-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px dashed #cbd5e1;
+      background: #fff;
+    }
+    .sub-row {
+      display: grid;
+      grid-template-columns: 160px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
     }
     .list-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .colors-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -95,6 +113,9 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
     code { background: #f1f5f9; padding: 2px 6px; border-radius: 6px; font-size: 0.85em; }
+    @media (max-width: 600px) {
+      .sub-row { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -102,7 +123,7 @@
     <header>
       <div>
         <h1>Редактор <code>data.json</code></h1>
-        <div class="hint" style="margin:0;">Загрузите текущий файл, отредактируйте блоки и фото по темам, затем скачайте обновлённый <code>data.json</code>.</div>
+        <div class="hint" style="margin:0;">Управляйте темами, фото, общими и личными вопросами RSVP, затем скачайте <code>data.json</code>.</div>
       </div>
       <div class="actions">
         <button type="button" id="reload-btn">Загрузить с сервера</button>
@@ -197,7 +218,16 @@
 
     <section class="card">
       <div class="list-head">
-        <h2 style="margin:0;">Персональные гости</h2>
+        <h2 style="margin:0;">Общие вопросы анкеты (для всех гостей)</h2>
+        <button type="button" id="add-question-btn">+ Добавить вопрос</button>
+      </div>
+      <p class="hint">Варианты для типов <code>select</code> и <code>checkbox</code> указывайте через запятую.</p>
+      <div id="questions-list"></div>
+    </section>
+
+    <section class="card">
+      <div class="list-head">
+        <h2 style="margin:0;">Персональные гости и их личные вопросы</h2>
         <button type="button" id="add-guest-btn">+ Добавить гостя</button>
       </div>
       <div id="guests-list"></div>
@@ -252,7 +282,10 @@
       });
       next.sections = Array.isArray(raw && raw.sections) && raw.sections.length ? raw.sections : state.sections;
       next.questions = Array.isArray(raw && raw.questions) ? raw.questions : state.questions;
-      next.guests = Array.isArray(raw && raw.guests) ? raw.guests : [];
+      next.guests = Array.isArray(raw && raw.guests) ? raw.guests.map(g => ({
+        ...g,
+        customQuestions: Array.isArray(g.customQuestions) ? g.customQuestions : []
+      })) : [];
       return next;
     }
 
@@ -312,6 +345,7 @@
       timing.data.items = Array.isArray(timing.data.items) ? timing.data.items : [];
       renderTiming(timing.data.items);
 
+      renderQuestions();
       renderGuests();
     }
 
@@ -364,14 +398,70 @@
       });
     }
 
+    function renderQuestions() {
+      const box = document.getElementById('questions-list');
+      box.innerHTML = '';
+      if (!state.questions.length) {
+        box.innerHTML = '<div class="hint" style="margin:0;">Общих вопросов пока нет.</div>';
+        return;
+      }
+      state.questions.forEach((q, i) => {
+        const optsStr = Array.isArray(q.options) ? q.options.join(', ') : '';
+        const el = document.createElement('div');
+        el.className = 'list-item';
+        el.innerHTML = `
+          <div class="list-head"><strong>Вопрос #${i + 1}</strong><button type="button" class="danger">Удалить</button></div>
+          <div class="grid-3">
+            <label>ID (латиницей) <input type="text" value="${escAttr(q.id || '')}" data-k="id" /></label>
+            <label>Тип поля
+              <select data-k="type">
+                <option value="text" ${q.type === 'text' ? 'selected' : ''}>text (строка)</option>
+                <option value="select" ${q.type === 'select' ? 'selected' : ''}>select (выпадающий список)</option>
+                <option value="checkbox" ${q.type === 'checkbox' ? 'selected' : ''}>checkbox (несколько вариантов)</option>
+              </select>
+            </label>
+            <label class="inline" style="align-self:end;padding-bottom:8px;">
+              <input type="checkbox" ${q.required ? 'checked' : ''} data-k="required" /> Обязательный
+            </label>
+          </div>
+          <label style="margin-top:8px;">Текст вопроса <input type="text" value="${escAttr(q.label || '')}" data-k="label" /></label>
+          <label style="margin-top:8px;">Варианты через запятую (для select / checkbox) <input type="text" value="${escAttr(optsStr)}" data-k="options" placeholder="Нет, Вегетарианец, Без рыбы" /></label>
+        `;
+        el.querySelector('button').addEventListener('click', () => { state.questions.splice(i, 1); renderQuestions(); });
+        el.querySelectorAll('[data-k]').forEach(inp => {
+          const ev = (inp.type === 'checkbox' || inp.tagName === 'SELECT') ? 'change' : 'input';
+          inp.addEventListener(ev, () => {
+            const k = inp.dataset.k;
+            if (k === 'required') q.required = inp.checked;
+            else if (k === 'options') q.options = inp.value.split(',').map(s => s.trim()).filter(Boolean);
+            else q[k] = inp.value;
+          });
+        });
+        box.appendChild(el);
+      });
+    }
+
     function renderGuests() {
       const box = document.getElementById('guests-list');
       box.innerHTML = '';
       state.guests.forEach((g, i) => {
+        if (!Array.isArray(g.customQuestions)) g.customQuestions = [];
         const el = document.createElement('div');
         el.className = 'list-item';
+
+        const customRows = g.customQuestions.map((cq, qi) => `
+          <div class="sub-row" data-qi="${qi}">
+            <input type="text" value="${escAttr(cq.id || '')}" data-ck="id" placeholder="id (напр. song)" />
+            <input type="text" value="${escAttr(cq.label || '')}" data-ck="label" placeholder="Текст личного вопроса..." />
+            <button type="button" class="danger small" data-del-cq="${qi}">×</button>
+          </div>
+        `).join('');
+
         el.innerHTML = `
-          <div class="list-head"><strong>Гость: <code>?id=${escAttr(g.id || '')}</code></strong><button type="button" class="danger">Удалить</button></div>
+          <div class="list-head">
+            <strong>Гость: <code>?id=${escAttr(g.id || '')}</code></strong>
+            <button type="button" class="danger" data-del-guest>Удалить гостя</button>
+          </div>
           <div class="grid-2">
             <label>ID в ссылке <input type="text" value="${escAttr(g.id || '')}" data-k="id" /></label>
             <label>Имя <input type="text" value="${escAttr(g.name || '')}" data-k="name" /></label>
@@ -383,15 +473,40 @@
               </select>
             </label>
           </div>
-          <label style="flex-direction:row;align-items:center;gap:8px;margin-top:10px;">
-            <input type="checkbox" ${g.plusOne ? 'checked' : ''} data-k="plusOne" style="width:auto;" /> Спутник (+1)
+          <label class="inline" style="margin-top:10px;">
+            <input type="checkbox" ${g.plusOne ? 'checked' : ''} data-k="plusOne" /> Спутник (+1)
           </label>
+
+          <div class="sub-box">
+            <div class="list-head" style="margin-bottom:4px;">
+              <strong style="font-size:0.88rem;">Личные вопросы для этого гостя</strong>
+              <button type="button" class="small" data-add-cq>+ Личный вопрос</button>
+            </div>
+            ${g.customQuestions.length ? customRows : '<div class="hint" style="margin:4px 0 0;">Нет личных вопросов.</div>'}
+          </div>
         `;
-        el.querySelector('button').addEventListener('click', () => { state.guests.splice(i, 1); renderGuests(); });
+
+        el.querySelector('[data-del-guest]').addEventListener('click', () => { state.guests.splice(i, 1); renderGuests(); });
+        el.querySelector('[data-add-cq]').addEventListener('click', () => {
+          g.customQuestions.push({ id: 'q' + (g.customQuestions.length + 1), label: '' });
+          renderGuests();
+        });
+        el.querySelectorAll('[data-del-cq]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            g.customQuestions.splice(Number(btn.dataset.delCq), 1);
+            renderGuests();
+          });
+        });
         el.querySelectorAll('[data-k]').forEach(inp => {
-          const ev = inp.type === 'checkbox' ? 'change' : 'input';
+          const ev = (inp.type === 'checkbox' || inp.tagName === 'SELECT') ? 'change' : 'input';
           inp.addEventListener(ev, () => {
             state.guests[i][inp.dataset.k] = inp.type === 'checkbox' ? inp.checked : inp.value;
+          });
+        });
+        el.querySelectorAll('.sub-row [data-ck]').forEach(inp => {
+          const qi = Number(inp.closest('.sub-row').dataset.qi);
+          inp.addEventListener('input', () => {
+            g.customQuestions[qi][inp.dataset.ck] = inp.value;
           });
         });
         box.appendChild(el);
@@ -454,6 +569,11 @@
       dress.data.colors = dress.data.colors || [];
       dress.data.colors.push('#e86f99');
       renderColors(dress.data.colors);
+    });
+
+    document.getElementById('add-question-btn').addEventListener('click', () => {
+      state.questions.push({ id: 'q_' + (state.questions.length + 1), label: 'Новый вопрос', type: 'text', options: [], required: false });
+      renderQuestions();
     });
 
     document.getElementById('add-guest-btn').addEventListener('click', () => {
