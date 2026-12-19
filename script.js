@@ -57,6 +57,27 @@
   initRsvpForm(config, guest, isPlusOne);
 })();
 
+function resolveThemePhoto(config, theme, slot) {
+  const photos = config.photos || {};
+  const themePhotos = (config.themePhotos && config.themePhotos[theme]) || {};
+  if (themePhotos[slot]) return themePhotos[slot];
+  if (photos[slot]) return photos[slot];
+  if (slot === 'groom') return photos.secondary || photos.hero || '';
+  if (slot === 'bride') return photos.hero || photos.secondary || '';
+  return photos.hero || photos.secondary || '';
+}
+
+function renderHeadline(theme) {
+  if (theme === 'scrapbook') {
+    return `
+      <div class="hero-headline">
+        <span style="color:#e85d8f;">М</span><span style="color:#5aa8d6;">Ы</span><br/>
+        <span style="color:#e85d8f;">Ж</span><span style="color:#f3a73b;">Е</span><span style="color:#82b04b;">Н</span><span style="color:#5aa8d6;">И</span><span style="color:#a072d1;">М</span><span style="color:#f38e46;">С</span><span style="color:#e85d8f;">Я</span><span style="color:#5aa8d6;">!</span>
+      </div>`;
+  }
+  return `<div class="hero-headline">Мы женимся!</div>`;
+}
+
 function buildGarlandSvg() {
   const colors = ['#e86f99', '#82b04b', '#f38e46', '#f6c93e', '#5aa8d6', '#a072d1', '#f28ba5', '#52b788', '#f49b39', '#4ea8de', '#e86f99', '#f6c93e'];
   let flags = '';
@@ -79,14 +100,13 @@ function buildGarlandSvg() {
 
 function renderPhoto(src, alt) {
   if (!src) {
-    return `<div class="photo-placeholder"><span>📷</span><span>Добавьте фото в admin.html</span></div>`;
+    return `<div class="photo-placeholder"><span>📷</span><span>Добавьте фото в admin.html или data.json</span></div>`;
   }
   return `<img class="couple-photo" src="${esc(src)}" alt="${esc(alt)}" onerror="this.outerHTML='<div class=&quot;photo-placeholder&quot;><span>📷</span><span>${esc(src)}</span></div>'" />`;
 }
 
 function renderSection(sec, config, theme, greetingText, inviteVerb, guest, isPlusOne) {
   const d = sec.data || {};
-  const photos = config.photos || {};
 
   if (sec.type === 'hero') {
     const garland = theme === 'scrapbook' ? buildGarlandSvg() : '';
@@ -94,26 +114,27 @@ function renderSection(sec, config, theme, greetingText, inviteVerb, guest, isPl
       ? '<span class="sb-doodle" style="top:12px;right:-24px;font-size:2rem;">🙂</span><span class="sb-doodle" style="top:76px;left:-28px;font-size:1.8rem;">💗</span><span class="sb-doodle" style="bottom:24px;right:-26px;font-size:1.9rem;">💖</span>'
       : '';
 
+    const heroPhoto = resolveThemePhoto(config, theme, 'hero');
+    const groomPhoto = resolveThemePhoto(config, theme, 'groom');
+    const bridePhoto = resolveThemePhoto(config, theme, 'bride');
+
     return `
       <section class="hero-section">
         ${garland}
         <div class="container">
-          <div class="sb-we-marry">
-            <span style="color:#e85d8f;">М</span><span style="color:#5aa8d6;">Ы</span><br/>
-            <span style="color:#e85d8f;">Ж</span><span style="color:#f3a73b;">Е</span><span style="color:#82b04b;">Н</span><span style="color:#5aa8d6;">И</span><span style="color:#a072d1;">М</span><span style="color:#f38e46;">С</span><span style="color:#e85d8f;">Я</span><span style="color:#5aa8d6;">!</span>
-          </div>
+          ${renderHeadline(theme)}
           <div class="sb-photo-wrap reveal visible">
             ${doodles}
-            ${renderPhoto(photos.hero, `${config.couple.name1} и ${config.couple.name2}`)}
+            ${renderPhoto(heroPhoto, `${config.couple.name1} и ${config.couple.name2}`)}
           </div>
           <div class="sb-paper-stage reveal visible">
             <div class="sb-tape left"></div>
             <div class="sb-tape right"></div>
             <div class="sb-torn-paper">
-              <div class="sb-names-script">
-                <span class="n1">${esc(config.couple.name1)}</span>
-                <span class="plus">+</span>
-                <span class="n2">${esc(config.couple.name2)}</span>
+              <div class="sb-names-row">
+                <span class="name-left">${esc(config.couple.name1)}</span>
+                <span class="plus-sign">+</span>
+                <span class="name-right">${esc(config.couple.name2)}</span>
               </div>
               <p style="margin-top:12px;font-size:1.08rem;"><strong>${esc(greetingText)}</strong></p>
               <p style="margin-top:4px;font-size:0.96rem;opacity:0.86;">${inviteVerb} разделить этот день — ${esc(config.couple.displayDate)}</p>
@@ -134,12 +155,12 @@ function renderSection(sec, config, theme, greetingText, inviteVerb, guest, isPl
           <div class="sb-crowns-grid">
             <div class="sb-crown-card left">
               <span class="sb-crown-icon">👑</span>
-              <div class="sb-tilt-photo">${renderPhoto(photos.groom || photos.secondary || photos.hero, config.couple.name2)}</div>
+              <div class="sb-tilt-photo">${renderPhoto(groomPhoto, config.couple.name2)}</div>
               <div class="sb-crown-label">${esc(config.couple.name2)}</div>
             </div>
             <div class="sb-crown-card right">
               <span class="sb-crown-icon">👑</span>
-              <div class="sb-tilt-photo">${renderPhoto(photos.bride || photos.hero, config.couple.name1)}</div>
+              <div class="sb-tilt-photo">${renderPhoto(bridePhoto, config.couple.name1)}</div>
               <div class="sb-crown-label">${esc(config.couple.name1)}</div>
             </div>
           </div>
@@ -150,6 +171,7 @@ function renderSection(sec, config, theme, greetingText, inviteVerb, guest, isPl
   if (sec.type === 'countdown') return renderCalendarSection(config);
 
   if (sec.type === 'location') {
+    const locPhoto = resolveThemePhoto(config, theme, 'secondary');
     return `
       <section class="invite-section reveal">
         <div class="container">
@@ -162,7 +184,7 @@ function renderSection(sec, config, theme, greetingText, inviteVerb, guest, isPl
               ${d.mapUrl ? `<a class="btn" style="margin-top:12px;padding:10px 22px;font-size:0.88rem;" href="${esc(d.mapUrl)}" target="_blank" rel="noopener">${esc(d.mapButton || 'Карта')}</a>` : ''}
             </div>
             <div class="sb-polaroid">
-              <div class="sb-polaroid-img">${renderPhoto(photos.secondary, d.place || 'Локация')}</div>
+              <div class="sb-polaroid-img">${renderPhoto(locPhoto, d.place || 'Локация')}</div>
             </div>
           </div>
         </div>

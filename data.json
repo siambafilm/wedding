@@ -1,12 +1,7 @@
 {
   "theme": "scrapbook",
-  "baseUrl": "localhost:8000",
-  "gasUrl": "https://script.google.com/macros/s/AKfycbw5FzWHgoECIByvw_tRtIATyiIJq8_vwfWAhD99_lF_WmeYrmg4yKYGvaDXMIhQmlmiiw/exec",
   "weddingDate": "2027-07-31T17:00:00",
-  "photos": {
-    "hero": "photos/hero.png",
-    "secondary": "photos/couple.jpg"
-  },
+  "gasUrl": "https://script.google.com/macros/s/AKfycbw5FzWHgoECIByvw_tRtIATyiIJq8_vwfWAhD99_lF_WmeYrmg4yKYGvaDXMIhQmlmiiw/exec",
   "couple": {
     "name1": "Мария",
     "name2": "Женя",
@@ -15,6 +10,78 @@
     "time": "17:00",
     "tagline": "Будем счастливы разделить наш самый незабываемый день вместе с вами!"
   },
+  "photos": {
+    "hero": "photos/hero.png",
+    "groom": "photos/j.jpg",
+    "bride": "photos/m.JPG",
+    "secondary": "photos/secondary.jpg"
+  },
+  "themePhotos": {
+    "scrapbook": {
+      "hero": "",
+      "groom": "",
+      "bride": "",
+      "secondary": ""
+    },
+    "lavender": {
+      "hero": "photos/couple.jpg",
+      "groom": "",
+      "bride": "",
+      "secondary": ""
+    },
+    "sage": {
+      "hero": "",
+      "groom": "",
+      "bride": "",
+      "secondary": ""
+    },
+    "pop": {
+      "hero": "",
+      "groom": "",
+      "bride": "",
+      "secondary": ""
+    }
+  },
+  "questions": [
+    {
+      "id": "q_attendance",
+      "label": "Сможете ли присутствовать?",
+      "type": "select",
+      "options": [
+        "Да, с удовольствием!",
+        "К сожалению, не смогу",
+        "Отвечу позже"
+      ],
+      "required": true
+    },
+    {
+      "id": "q_drinks",
+      "label": "Что предпочитаете из напитков?",
+      "type": "checkbox",
+      "options": [
+        "Шампанское",
+        "Белое вино",
+        "Красное вино",
+        "Крепкий алкоголь",
+        "Безалкогольные напитки"
+      ],
+      "required": false
+    },
+    {
+      "id": "q_allergy",
+      "label": "Есть ли пищевые аллергии или ограничения?",
+      "type": "text",
+      "options": [],
+      "required": false
+    },
+    {
+      "id": "q_song",
+      "label": "Какой трек обязательно должен прозвучать на танцполе?",
+      "type": "text",
+      "options": [],
+      "required": false
+    }
+  ],
   "sections": [
     {
       "id": "hero",
@@ -41,10 +108,26 @@
       "enabled": true,
       "data": {
         "items": [
-          { "time": "15:00", "event": "Сбор гостей", "desc": "Фуршет, шампанское и приятное знакомство" },
-          { "time": "16:00", "event": "Церемония", "desc": "Трогательный момент, где мы скажем друг другу «Да»" },
-          { "time": "17:00", "event": "Банкет", "desc": "Ужин, тосты, танцы и море улыбок" },
-          { "time": "22:00", "event": "Свадебный торт", "desc": "Сладкий финал вечера и бенгальские огни" }
+          {
+            "time": "15:00",
+            "event": "Сбор гостей",
+            "desc": "Фуршет, шампанское и приятное знакомство"
+          },
+          {
+            "time": "16:00",
+            "event": "Церемония",
+            "desc": "Трогательный момент, где мы скажем друг другу «Да»"
+          },
+          {
+            "time": "17:00",
+            "event": "Банкет",
+            "desc": "Ужин, тосты, танцы и море улыбок"
+          },
+          {
+            "time": "22:00",
+            "event": "Свадебный торт",
+            "desc": "Сладкий финал вечера и бенгальские огни"
+          }
         ]
       }
     },
@@ -68,7 +151,13 @@
       "enabled": true,
       "data": {
         "text": "Мы будем очень рады, если вы поддержите цветовую гамму нашего праздника. Главное — чтобы вам было удобно танцевать!",
-        "colors": ["#9b8ec4", "#d8cfe8", "#a8bba2", "#f5f0e6", "#4a4e3d"]
+        "colors": [
+          "#9b8ec4",
+          "#d8cfe8",
+          "#a8bba2",
+          "#f5f0e6",
+          "#4a4e3d"
+        ]
       }
     },
     {
@@ -80,36 +169,15 @@
         "text": "Пожалуйста, подтвердите своё присутствие до 1 сентября 2027 года.",
         "buttonText": "Отправить ответ"
       }
-    }
-  ],
-  "questions": [
-    {
-      "id": "q_attendance",
-      "label": "Сможете ли присутствовать?",
-      "type": "select",
-      "options": ["Да, с удовольствием!", "К сожалению, не смогу", "Отвечу позже"],
-      "required": true
     },
     {
-      "id": "q_drinks",
-      "label": "Что предпочитаете из напитков?",
-      "type": "checkbox",
-      "options": ["Шампанское", "Белое вино", "Красное вино", "Крепкий алкоголь", "Безалкогольные напитки"],
-      "required": false
-    },
-    {
-      "id": "q_allergy",
-      "label": "Есть ли пищевые аллергии или ограничения?",
-      "type": "text",
-      "options": [],
-      "required": false
-    },
-    {
-      "id": "q_song",
-      "label": "Какой трек обязательно должен прозвучать на танцполе?",
-      "type": "text",
-      "options": [],
-      "required": false
+      "id": "gifts",
+      "type": "note",
+      "title": "Пожелания",
+      "enabled": true,
+      "data": {
+        "text": "Ананас"
+      }
     }
   ],
   "guests": [
@@ -120,7 +188,11 @@
       "theme": "default",
       "plusOne": false,
       "customQuestions": [
-        { "id": "cq_1", "label": "Будешь ли ты за рулём?", "type": "text" }
+        {
+          "id": "cq_1",
+          "label": "Будешь ли ты за рулём?",
+          "type": "text"
+        }
       ]
     },
     {
@@ -130,7 +202,11 @@
       "theme": "pop",
       "plusOne": true,
       "customQuestions": [
-        { "id": "cq_2", "label": "Нужен ли детский стульчик?", "type": "text" }
+        {
+          "id": "cq_2",
+          "label": "Нужен ли детский стульчик?",
+          "type": "text"
+        }
       ]
     },
     {
@@ -140,7 +216,11 @@
       "theme": "sage",
       "plusOne": false,
       "customQuestions": [
-        { "id": "cq_1", "label": "Будешь ли ты за рулём?", "type": "text" }
+        {
+          "id": "cq_1",
+          "label": "Будешь ли ты за рулём?",
+          "type": "text"
+        }
       ]
     },
     {
@@ -150,8 +230,13 @@
       "theme": "lavender",
       "plusOne": true,
       "customQuestions": [
-        { "id": "cq_2", "label": "Нужен ли детский стульчик?", "type": "text" }
+        {
+          "id": "cq_2",
+          "label": "Нужен ли детский стульчик?",
+          "type": "text"
+        }
       ]
     }
-  ]
+  ],
+  "baseUrl": "localhost:8000"
 }
