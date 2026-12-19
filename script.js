@@ -239,12 +239,14 @@ function renderSection(sec, config, theme, greetingText, inviteVerb, guest, isPl
   if (sec.id.includes('gift') || (sec.title || '').toLowerCase().includes('подарк')) {
     return `
       <section class="heart-wish-section reveal">
-        <svg class="heart-wish-bg" viewBox="0 0 100 100" preserveAspectRatio="none">
-          <path d="M50,94 C20,76 2,52 2,30 C2,14 14,4 28,4 C38,4 46,10 50,18 C54,10 62,4 72,4 C86,4 98,14 98,30 C98,52 80,76 50,94 Z"/>
-        </svg>
-        <div class="heart-wish-content">
-          <h2 class="section-title">${esc(sec.title)}</h2>
-          <p style="white-space:pre-line;line-height:1.65;font-size:1.05rem;">${esc(d.text || '')}</p>
+        <div class="heart-wish-box">
+          <svg class="heart-wish-bg" viewBox="0 0 100 94" aria-hidden="true">
+            <path d="M50,92 C20,74 2,51 2,29 C2,13 14,3 28,3 C38,3 46,9 50,17 C54,9 62,3 72,3 C86,3 98,13 98,29 C98,51 80,74 50,92 Z"/>
+          </svg>
+          <div class="heart-wish-content">
+            <h2 class="section-title">${esc(sec.title)}</h2>
+            <p style="white-space:pre-line;line-height:1.55;font-size:1.02rem;">${esc(d.text || '')}</p>
+          </div>
         </div>
       </section>`;
   }
