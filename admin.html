@@ -87,12 +87,12 @@
     }
     .sub-row {
       display: grid;
-      grid-template-columns: 160px 1fr auto;
+      grid-template-columns: 1fr auto;
       gap: 8px;
       align-items: center;
       margin-top: 8px;
     }
-    .list-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .list-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .colors-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .color-chip { display: flex; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 6px 8px; border-radius: 10px; }
     .color-chip input[type="color"] { width: 38px; height: 32px; padding: 2px; border: none; background: transparent; }
@@ -228,7 +228,10 @@
     <section class="card">
       <div class="list-head">
         <h2 style="margin:0;">Персональные гости и их личные вопросы</h2>
-        <button type="button" id="add-guest-btn">+ Добавить гостя</button>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" id="copy-all-links-btn">Скопировать все ссылки</button>
+          <button type="button" id="add-guest-btn">+ Добавить гостя</button>
+        </div>
       </div>
       <div id="guests-list"></div>
     </section>
@@ -268,6 +271,10 @@
       guests: []
     };
 
+    function makeQuestionId(index) {
+      return `cq_${Date.now().toString(36)}_${index + 1}`;
+    }
+
     function normalizeState(raw) {
       const next = { ...state, ...(raw || {}) };
       next.couple = { ...state.couple, ...(raw && raw.couple ? raw.couple : {}) };
@@ -284,7 +291,12 @@
       next.questions = Array.isArray(raw && raw.questions) ? raw.questions : state.questions;
       next.guests = Array.isArray(raw && raw.guests) ? raw.guests.map(g => ({
         ...g,
-        customQuestions: Array.isArray(g.customQuestions) ? g.customQuestions : []
+        customQuestions: Array.isArray(g.customQuestions)
+          ? g.customQuestions.map((cq, qi) => ({
+              id: (cq && cq.id) ? String(cq.id) : makeQuestionId(qi),
+              label: (cq && cq.label) ? String(cq.label) : ''
+            }))
+          : []
       })) : [];
       return next;
     }
@@ -305,6 +317,34 @@
       el.classList.add('show');
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function buildGuestInviteUrl(guestId) {
+      const base = new URL('.', window.location.href);
+      base.pathname = base.pathname.replace(/admin\.html$/i, 'index.html');
+      if (!base.pathname.endsWith('index.html')) {
+        base.pathname = base.pathname.replace(/\/?$/, '/index.html');
+      }
+      base.search = '';
+      base.hash = '';
+      if (guestId) base.searchParams.set('id', guestId);
+      return base.toString();
+    }
+
+    async function copyTextSafe(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
     }
 
     function renderAll() {
@@ -451,7 +491,6 @@
 
         const customRows = g.customQuestions.map((cq, qi) => `
           <div class="sub-row" data-qi="${qi}">
-            <input type="text" value="${escAttr(cq.id || '')}" data-ck="id" placeholder="id (напр. song)" />
             <input type="text" value="${escAttr(cq.label || '')}" data-ck="label" placeholder="Текст личного вопроса..." />
             <button type="button" class="danger small" data-del-cq="${qi}">×</button>
           </div>
@@ -460,7 +499,10 @@
         el.innerHTML = `
           <div class="list-head">
             <strong>Гость: <code>?id=${escAttr(g.id || '')}</code></strong>
-            <button type="button" class="danger" data-del-guest>Удалить гостя</button>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="small" data-copy-guest>Ссылка</button>
+              <button type="button" class="danger" data-del-guest>Удалить гостя</button>
+            </div>
           </div>
           <div class="grid-2">
             <label>ID в ссылке <input type="text" value="${escAttr(g.id || '')}" data-k="id" /></label>
@@ -486,9 +528,14 @@
           </div>
         `;
 
+        el.querySelector('[data-copy-guest]').addEventListener('click', async () => {
+          const url = buildGuestInviteUrl(g.id);
+          const ok = await copyTextSafe(url);
+          showToast(ok ? `Ссылка скопирована: ${g.id}` : 'Не удалось скопировать');
+        });
         el.querySelector('[data-del-guest]').addEventListener('click', () => { state.guests.splice(i, 1); renderGuests(); });
         el.querySelector('[data-add-cq]').addEventListener('click', () => {
-          g.customQuestions.push({ id: 'q' + (g.customQuestions.length + 1), label: '' });
+          g.customQuestions.push({ id: makeQuestionId(g.customQuestions.length), label: '' });
           renderGuests();
         });
         el.querySelectorAll('[data-del-cq]').forEach(btn => {
@@ -506,7 +553,8 @@
         el.querySelectorAll('.sub-row [data-ck]').forEach(inp => {
           const qi = Number(inp.closest('.sub-row').dataset.qi);
           inp.addEventListener('input', () => {
-            g.customQuestions[qi][inp.dataset.ck] = inp.value;
+            if (!g.customQuestions[qi].id) g.customQuestions[qi].id = makeQuestionId(qi);
+            g.customQuestions[qi].label = inp.value;
           });
         });
         box.appendChild(el);
@@ -542,6 +590,13 @@
 
       const dress = getSection('dresscode');
       dress.data.text = document.getElementById('dress-text').value;
+
+      state.guests.forEach(g => {
+        g.customQuestions = (g.customQuestions || []).map((cq, qi) => ({
+          id: cq.id || makeQuestionId(qi),
+          label: cq.label || ''
+        }));
+      });
     }
 
     document.querySelectorAll('#tp-tabs .tab-btn').forEach(btn => {
@@ -574,6 +629,16 @@
     document.getElementById('add-question-btn').addEventListener('click', () => {
       state.questions.push({ id: 'q_' + (state.questions.length + 1), label: 'Новый вопрос', type: 'text', options: [], required: false });
       renderQuestions();
+    });
+
+    document.getElementById('copy-all-links-btn').addEventListener('click', async () => {
+      if (!state.guests.length) {
+        showToast('Список гостей пуст');
+        return;
+      }
+      const lines = state.guests.map(g => `${g.name || g.id}: ${buildGuestInviteUrl(g.id)}`);
+      const ok = await copyTextSafe(lines.join('\n'));
+      showToast(ok ? `Скопировано ссылок: ${lines.length}` : 'Не удалось скопировать');
     });
 
     document.getElementById('add-guest-btn').addEventListener('click', () => {
