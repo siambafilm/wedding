@@ -16,10 +16,8 @@
   const guestId = params.get('id');
   const guest = guestId ? (config.guests || []).find(g => g.id === guestId) : null;
   const isPlusOne = guest ? Boolean(guest.plusOne) : false;
-
-  // Индивидуальная тема гостя имеет приоритет над общей темой сайта
   const hasGuestTheme = guest && guest.theme && guest.theme !== 'default';
-  const theme = hasGuestTheme ? guest.theme : (config.theme || 'lavender');
+  const theme = hasGuestTheme ? guest.theme : (config.theme || 'scrapbook');
 
   document.body.setAttribute('data-theme', theme);
   document.title = `${config.couple.name1} & ${config.couple.name2} — Приглашение на свадьбу`;
@@ -27,39 +25,13 @@
   if (theme === 'pop') {
     const phrase = `${config.couple.name1} + ${config.couple.name2} • ${config.couple.displayDate} • Любовь спасёт мир • `;
     topDeco.innerHTML = `<div class="marquee-strip"><div class="marquee-track">${phrase.repeat(8)}</div></div>`;
-  } else if (theme === 'scrapbook') {
-    topDeco.innerHTML = `
-      <div class="party-garland">
-        <svg viewBox="0 0 1200 70" preserveAspectRatio="none">
-          <path d="M0,12 Q300,52 600,12 T1200,12" fill="none" stroke="#5c4b3b" stroke-width="2.5"/>
-          <polygon points="80,22 140,26 105,64" fill="#ff595e"/>
-          <polygon points="180,30 240,32 208,68" fill="#ffd166"/>
-          <polygon points="280,33 340,30 312,68" fill="#4ecdc4"/>
-          <polygon points="380,28 440,23 414,62" fill="#8ac926"/>
-          <polygon points="480,20 540,14 514,56" fill="#ff9f1c"/>
-          <polygon points="620,14 680,20 648,58" fill="#f472b6"/>
-          <polygon points="720,24 780,30 748,66" fill="#1982c4"/>
-          <polygon points="820,32 880,33 850,68" fill="#ffd166"/>
-          <polygon points="920,30 980,26 952,65" fill="#ff595e"/>
-          <polygon points="1020,23 1080,18 1052,58" fill="#4ecdc4"/>
-        </svg>
-      </div>`;
-  } else if (theme === 'sage') {
-    const leafSvg = `<svg viewBox="0 0 200 420" fill="none" stroke="#4e6c4a" stroke-width="2">
-      <path d="M20,410 C60,300 40,160 120,20"/>
-      <path d="M52,320 C15,280 10,230 48,210 C70,245 72,290 52,320Z" fill="#7d9d78"/>
-      <path d="M58,260 C110,240 135,195 110,165 C80,185 64,225 58,260Z" fill="#9ab595"/>
-      <path d="M74,185 C30,155 28,110 66,95 C88,125 88,160 74,185Z" fill="#6f906a"/>
-      <path d="M90,125 C140,110 165,70 140,40 C112,62 96,96 90,125Z" fill="#a8c2a3"/>
-    </svg>`;
-    topDeco.innerHTML = `<div class="botanical-bg-leaf left">${leafSvg}</div><div class="botanical-bg-leaf right">${leafSvg}</div>`;
   } else {
     topDeco.innerHTML = '';
   }
 
   const greetingText = guest
     ? (guest.greeting || (isPlusOne ? `Дорогие ${guest.name}!` : `Дорогой(ая) ${guest.name}!`))
-    : 'Дорогие родные и друзья!';
+    : 'Дорогой гость!';
   const inviteVerb = guest && !isPlusOne ? 'Приглашаем тебя' : 'Приглашаем вас';
 
   const sectionsHtml = (config.sections || [])
@@ -77,18 +49,39 @@
         observer.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.1 });
-  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => observer.observe(el));
 
   initCountdown(config.weddingDate);
+  initCurvedTimelineHeart();
   initRsvpForm(config, guest, isPlusOne);
 })();
 
+function buildGarlandSvg() {
+  const colors = ['#e86f99', '#82b04b', '#f38e46', '#f6c93e', '#5aa8d6', '#a072d1', '#f28ba5', '#52b788', '#f49b39', '#4ea8de', '#e86f99', '#f6c93e'];
+  let flags = '';
+  const count = 14;
+  for (let i = 0; i < count; i++) {
+    const x1 = (i / count) * 1200 + 14;
+    const x2 = ((i + 1) / count) * 1200 - 14;
+    const xm = (x1 + x2) / 2;
+    const yTop = 18 + Math.sin((i / count) * Math.PI * 3) * 10;
+    const yBot = yTop + 42;
+    const color = colors[i % colors.length];
+    flags += `<polygon points="${x1},${yTop} ${x2},${yTop + 2} ${xm},${yBot}" fill="${color}" stroke="#3c2f23" stroke-width="2.2" stroke-linejoin="round"/>`;
+  }
+  return `
+    <svg class="sb-garland" viewBox="0 0 1200 76" preserveAspectRatio="none">
+      <path d="M0,16 Q150,42 300,16 T600,16 T900,16 T1200,16" fill="none" stroke="#3c2f23" stroke-width="2.5"/>
+      ${flags}
+    </svg>`;
+}
+
 function renderPhoto(src, alt) {
   if (!src) {
-    return `<div class="photo-placeholder"><span>📷</span><span>Укажите файл фото в admin.html</span></div>`;
+    return `<div class="photo-placeholder"><span>📷</span><span>Добавьте фото в admin.html</span></div>`;
   }
-  return `<img class="couple-photo" src="${esc(src)}" alt="${esc(alt)}" onerror="this.outerHTML='<div class=&quot;photo-placeholder&quot;><span>📷</span><span>Добавьте файл: ${esc(src)}</span></div>'" />`;
+  return `<img class="couple-photo" src="${esc(src)}" alt="${esc(alt)}" onerror="this.outerHTML='<div class=&quot;photo-placeholder&quot;><span>📷</span><span>${esc(src)}</span></div>'" />`;
 }
 
 function renderSection(sec, config, theme, greetingText, inviteVerb, guest, isPlusOne) {
@@ -96,135 +89,178 @@ function renderSection(sec, config, theme, greetingText, inviteVerb, guest, isPl
   const photos = config.photos || {};
 
   if (sec.type === 'hero') {
-    const heroPhoto = renderPhoto(photos.hero, `${config.couple.name1} и ${config.couple.name2}`);
-
-    if (theme === 'sage') {
-      return `
-        <section class="hero-section">
-          <div class="hero-card">
-            <div class="hero-main-col">
-              <p style="text-transform:uppercase;letter-spacing:0.18em;font-size:0.8rem;">${esc(d.subtitle || 'Приглашение на свадьбу')}</p>
-              <h1 class="couple-names">${esc(config.couple.name1)}<span class="couple-amp">&amp;</span>${esc(config.couple.name2)}</h1>
-              <div class="date-divider">
-                <span>${esc(config.couple.dayOfWeek)}</span>
-                <span class="date-big">${esc(config.couple.displayDate)}</span>
-                <span>${esc(config.couple.time)}</span>
-              </div>
-              <p style="font-size:1.2rem;font-weight:700;margin-bottom:6px;">${esc(greetingText)}</p>
-              <p style="max-width:480px;line-height:1.6;">${inviteVerb} разделить этот особенный день. ${esc(config.couple.tagline)}</p>
-            </div>
-            <div class="hero-photo-frame">${heroPhoto}</div>
-          </div>
-        </section>`;
-    }
-
-    const stickers = theme === 'scrapbook' ? `<div class="party-stickers">🎈⭐🎉💖🎊</div>` : '';
-    const amp = theme === 'pop'
-      ? `<svg class="pop-heart-inline" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`
-      : (theme === 'lavender' ? 'и' : '&amp;');
+    const garland = theme === 'scrapbook' ? buildGarlandSvg() : '';
+    const doodles = theme === 'scrapbook'
+      ? '<span class="sb-doodle" style="top:12px;right:-24px;font-size:2rem;">🙂</span><span class="sb-doodle" style="top:76px;left:-28px;font-size:1.8rem;">💗</span><span class="sb-doodle" style="bottom:24px;right:-26px;font-size:1.9rem;">💖</span>'
+      : '';
 
     return `
       <section class="hero-section">
+        ${garland}
         <div class="container">
-          <div class="hero-card reveal visible">
-            <div>
-              ${stickers}
-              <p style="text-transform:uppercase;letter-spacing:0.18em;font-size:0.8rem;opacity:0.78;margin-bottom:6px;">${esc(d.subtitle || 'Приглашение на свадьбу')}</p>
-              <h1 class="couple-names">${esc(config.couple.name1)}<span class="couple-amp">${amp}</span>${esc(config.couple.name2)}</h1>
-              <div class="date-divider">
-                ${theme === 'lavender' ? `<span class="date-side">${esc(config.couple.dayOfWeek)}</span>` : ''}
-                <span class="date-big">${esc(config.couple.displayDate)}</span>
-                ${theme === 'lavender' ? `<span class="date-side">${esc(config.couple.time)}</span>` : ''}
+          <div class="sb-we-marry">
+            <span style="color:#e85d8f;">М</span><span style="color:#5aa8d6;">Ы</span><br/>
+            <span style="color:#e85d8f;">Ж</span><span style="color:#f3a73b;">Е</span><span style="color:#82b04b;">Н</span><span style="color:#5aa8d6;">И</span><span style="color:#a072d1;">М</span><span style="color:#f38e46;">С</span><span style="color:#e85d8f;">Я</span><span style="color:#5aa8d6;">!</span>
+          </div>
+          <div class="sb-photo-wrap reveal visible">
+            ${doodles}
+            ${renderPhoto(photos.hero, `${config.couple.name1} и ${config.couple.name2}`)}
+          </div>
+          <div class="sb-paper-stage reveal visible">
+            <div class="sb-tape left"></div>
+            <div class="sb-tape right"></div>
+            <div class="sb-torn-paper">
+              <div class="sb-names-script">
+                <span class="n1">${esc(config.couple.name1)}</span>
+                <span class="plus">+</span>
+                <span class="n2">${esc(config.couple.name2)}</span>
               </div>
-              <div class="guest-banner">
-                <h2>${esc(greetingText)}</h2>
-                <p>${inviteVerb} на наш праздник. ${esc(config.couple.tagline)}</p>
-              </div>
+              <p style="margin-top:12px;font-size:1.08rem;"><strong>${esc(greetingText)}</strong></p>
+              <p style="margin-top:4px;font-size:0.96rem;opacity:0.86;">${inviteVerb} разделить этот день — ${esc(config.couple.displayDate)}</p>
             </div>
-            <div class="hero-photo-frame">${heroPhoto}</div>
+          </div>
+          <div class="countdown-grid" id="countdown">
+            <div><span class="countdown-num" id="cd-weeks">00</span><span class="countdown-label">недель</span></div>
+            <div><span class="countdown-num" id="cd-days">00</span><span class="countdown-label">дней</span></div>
+            <div><span class="countdown-num" id="cd-hours">00</span><span class="countdown-label">часов</span></div>
+            <div><span class="countdown-num" id="cd-mins">00</span><span class="countdown-label">минут</span></div>
+            <div><span class="countdown-num" id="cd-secs">00</span><span class="countdown-label">секунд</span></div>
+          </div>
+        </div>
+      </section>
+      <section class="sb-sky-pink-band">
+        <div class="container reveal">
+          <p style="font-family:'Great Vibes',cursive;font-size:2.1rem;line-height:1.2;">Там, где посеяна любовь,<br/>растёт радость</p>
+          <div class="sb-crowns-grid">
+            <div class="sb-crown-card left">
+              <span class="sb-crown-icon">👑</span>
+              <div class="sb-tilt-photo">${renderPhoto(photos.groom || photos.secondary || photos.hero, config.couple.name2)}</div>
+              <div class="sb-crown-label">${esc(config.couple.name2)}</div>
+            </div>
+            <div class="sb-crown-card right">
+              <span class="sb-crown-icon">👑</span>
+              <div class="sb-tilt-photo">${renderPhoto(photos.bride || photos.hero, config.couple.name1)}</div>
+              <div class="sb-crown-label">${esc(config.couple.name1)}</div>
+            </div>
           </div>
         </div>
       </section>`;
   }
 
-  if (sec.type === 'countdown') {
+  if (sec.type === 'countdown') return renderCalendarSection(config);
+
+  if (sec.type === 'location') {
     return `
       <section class="invite-section reveal">
         <div class="container">
           <h2 class="section-title">${esc(sec.title)}</h2>
-          ${d.text ? `<p class="section-subtitle">${esc(d.text)}</p>` : ''}
-          <div class="countdown-grid" id="countdown">
-            <div class="countdown-item"><span class="countdown-num" id="cd-days">00</span><span class="countdown-label">Дней</span></div>
-            <div class="countdown-item"><span class="countdown-num" id="cd-hours">00</span><span class="countdown-label">Часов</span></div>
-            <div class="countdown-item"><span class="countdown-num" id="cd-mins">00</span><span class="countdown-label">Минут</span></div>
-            <div class="countdown-item"><span class="countdown-num" id="cd-secs">00</span><span class="countdown-label">Секунд</span></div>
+          <div class="sb-location-collage">
+            <div class="sb-lined-note">
+              <h3 style="font-size:1.35rem;margin-bottom:8px;">${esc(d.place || '')}</h3>
+              <p style="line-height:1.5;margin-bottom:10px;">${esc(d.address || '')}</p>
+              ${d.note ? `<p style="font-size:0.9rem;opacity:0.8;">${esc(d.note)}</p>` : ''}
+              ${d.mapUrl ? `<a class="btn" style="margin-top:12px;padding:10px 22px;font-size:0.88rem;" href="${esc(d.mapUrl)}" target="_blank" rel="noopener">${esc(d.mapButton || 'Карта')}</a>` : ''}
+            </div>
+            <div class="sb-polaroid">
+              <div class="sb-polaroid-img">${renderPhoto(photos.secondary, d.place || 'Локация')}</div>
+            </div>
           </div>
         </div>
       </section>`;
   }
 
   if (sec.type === 'timing') {
-    const items = (d.items || []).map(it => `
-      <div class="timeline-item">
-        <div class="timeline-time">${esc(it.time)}</div>
-        <div>
+    const emojis = ['💍', '🥂', '📸', '🍽️', '🎂', '💃'];
+    const itemsHtml = (d.items || []).map((it, idx) => {
+      const isLeft = idx % 2 === 0;
+      const textBlock = `
+        <div class="timeline-text-col ${isLeft ? 'align-right reveal-left' : 'align-left reveal-right'}">
+          <div class="timeline-time">${esc(it.time)}</div>
           <div class="timeline-event">${esc(it.event)}</div>
           <div class="timeline-desc">${esc(it.desc || '')}</div>
-        </div>
-      </div>`).join('');
-    return `
-      <section class="invite-section reveal">
-        <div class="container">
-          <h2 class="section-title">${esc(sec.title)}</h2>
-          <div class="timeline">${items}</div>
-        </div>
-      </section>`;
-  }
+        </div>`;
+      const iconBlock = `<div class="timeline-icon-col ${isLeft ? 'reveal-right' : 'reveal-left'}">${emojis[idx % emojis.length]}</div>`;
+      return `<div class="timeline-row">${isLeft ? textBlock + iconBlock : iconBlock + textBlock}</div>`;
+    }).join('');
 
-  if (sec.type === 'location') {
-    const secPhoto = renderPhoto(photos.secondary, `${config.couple.name1} и ${config.couple.name2}`);
     return `
-      <section class="invite-section reveal">
+      <section class="invite-section" id="timeline-section">
         <div class="container">
-          <h2 class="section-title">${esc(sec.title)}</h2>
-          <div class="card-box split-card">
-            <div>
-              <h3>${esc(d.place || '')}</h3>
-              <p>${esc(d.address || '')}</p>
-              ${d.note ? `<p style="opacity:0.85;">${esc(d.note)}</p>` : ''}
-              ${d.mapUrl ? `<a class="btn" href="${esc(d.mapUrl)}" target="_blank" rel="noopener">${esc(d.mapButton || 'Открыть карту')}</a>` : ''}
-            </div>
-            <div class="split-card-photo">${secPhoto}</div>
+          <h2 class="section-title reveal" style="font-family:'Great Vibes',cursive;text-transform:none;font-size:clamp(2.4rem,6vw,3.4rem);">Свадебное расписание</h2>
+          <div class="curved-timeline-wrap" id="curved-timeline">
+            <svg class="timeline-svg-layer" id="timeline-svg" viewBox="0 0 120 800" preserveAspectRatio="none">
+              <path id="timeline-path" class="timeline-path" d="M60,0 C115,120 5,260 60,400 C115,540 5,680 60,800" fill="none" stroke-width="3" stroke-linecap="round" />
+            </svg>
+            <svg class="timeline-heart-rider" id="timeline-heart" viewBox="0 0 24 24">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            ${itemsHtml}
           </div>
         </div>
       </section>`;
   }
 
   if (sec.type === 'dresscode') {
-    const swatches = (d.colors || []).map(c => `<div class="swatch" style="background:${esc(c)}" title="${esc(c)}"></div>`).join('');
+    const swatches = (d.colors || []).map(c => `<div class="dress-strip-item" style="background:${esc(c)}" title="${esc(c)}"></div>`).join('');
     return `
       <section class="invite-section reveal">
         <div class="container">
           <h2 class="section-title">${esc(sec.title)}</h2>
-          <div class="card-box">
-            <p>${esc(d.text || '')}</p>
-            <div class="swatches">${swatches}</div>
-          </div>
+          <p class="section-subtitle">${esc(d.text || '')}</p>
+          <div class="dress-strip">${swatches}</div>
         </div>
       </section>`;
   }
 
-  if (sec.type === 'rsvp') {
-    return renderRsvpSection(sec, config, guest, isPlusOne);
+  if (sec.type === 'rsvp') return renderRsvpSection(sec, config, guest, isPlusOne);
+
+  if (sec.id.includes('gift') || (sec.title || '').toLowerCase().includes('подарк')) {
+    return `
+      <section class="heart-wish-section reveal">
+        <svg class="heart-wish-bg" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <path d="M50,94 C20,76 2,52 2,30 C2,14 14,4 28,4 C38,4 46,10 50,18 C54,10 62,4 72,4 C86,4 98,14 98,30 C98,52 80,76 50,94 Z"/>
+        </svg>
+        <div class="heart-wish-content">
+          <h2 class="section-title">${esc(sec.title)}</h2>
+          <p style="white-space:pre-line;line-height:1.65;font-size:1.05rem;">${esc(d.text || '')}</p>
+        </div>
+      </section>`;
   }
 
   return `
     <section class="invite-section reveal">
       <div class="container">
-        <h2 class="section-title">${esc(sec.title)}</h2>
-        <div class="card-box">
-          <p style="white-space:pre-line;">${esc(d.text || '')}</p>
-          ${d.linkUrl ? `<a class="btn" href="${esc(d.linkUrl)}" target="_blank" rel="noopener">${esc(d.linkLabel || 'Перейти')}</a>` : ''}
+        <div class="sb-note-frame">
+          <h2 class="section-title" style="font-size:1.5rem;">${esc(sec.title)}</h2>
+          <p style="white-space:pre-line;line-height:1.6;">${esc(d.text || '')}</p>
+          ${d.linkUrl ? `<a class="btn" style="margin-top:16px;" href="${esc(d.linkUrl)}" target="_blank" rel="noopener">${esc(d.linkLabel || 'Перейти')}</a>` : ''}
+        </div>
+      </div>
+    </section>`;
+}
+
+function renderCalendarSection(config) {
+  const dateObj = new Date(config.weddingDate);
+  const year = isNaN(dateObj) ? 2027 : dateObj.getFullYear();
+  const month = isNaN(dateObj) ? 9 : dateObj.getMonth();
+  const day = isNaN(dateObj) ? 22 : dateObj.getDate();
+  const months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+  const firstDay = (new Date(year, month, 1).getDay() + 6) % 7;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  let cells = '';
+  for (let i = 0; i < firstDay; i++) cells += '<span></span>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    cells += `<span class="${d === day ? 'calendar-day wedding-day' : 'calendar-day'}">${d}</span>`;
+  }
+
+  return `
+    <section class="invite-section reveal">
+      <div class="container">
+        <div class="calendar-card">
+          <div class="calendar-month">${months[month]}</div>
+          <div class="calendar-weekdays"><span>ПН</span><span>ВТ</span><span>СР</span><span>ЧТ</span><span>ПТ</span><span>СБ</span><span>ВС</span></div>
+          <div class="calendar-days">${cells}</div>
         </div>
       </div>
     </section>`;
@@ -233,33 +269,34 @@ function renderSection(sec, config, theme, greetingText, inviteVerb, guest, isPl
 function renderRsvpSection(sec, config, guest, isPlusOne) {
   const globalQuestions = (config.questions || []).map(q => renderField(q, 'g_', false)).join('');
   const customQuestions = (guest && Array.isArray(guest.customQuestions) ? guest.customQuestions : [])
-    .map(q => `<div class="custom-q-block"><span class="custom-q-badge">Личный вопрос</span>${renderField({ id: q.id, label: q.label, type: 'text', required: false }, 'c_', true)}</div>`)
+    .map(q => `<div class="custom-q-block"><span class="custom-q-badge">Личный вопрос</span>${renderField({ id: q.id, label: q.label, type: 'text' }, 'c_', true)}</div>`)
     .join('');
 
   const plusOneHtml = isPlusOne ? `
     <div class="form-group">
-      <label class="field-label" for="partner-name">Имя вашего спутника / второй половинки (+1)</label>
-      <input type="text" id="partner-name" name="partnerName" placeholder="Введите имя" />
+      <label class="field-label">Имя вашего спутника (+1)</label>
+      <input type="text" name="partnerName" placeholder="Введите имя" />
     </div>` : '';
 
   return `
     <section class="invite-section reveal" id="rsvp">
-      <div class="container">
-        <h2 class="section-title">${esc(sec.title)}</h2>
-        <p class="section-subtitle">${esc((sec.data && sec.data.text) || 'Пожалуйста, заполните анкету ниже.')}</p>
-        <div class="card-box" style="text-align:left;">
+      <div class="container" style="text-align:center;">
+        <p class="section-subtitle">${esc((sec.data && sec.data.text) || 'Пожалуйста, подтвердите своё присутствие.')}</p>
+        <button type="button" class="btn" id="toggle-rsvp-btn">✓ Подтвердить</button>
+        <div class="rsvp-bubble" id="rsvp-bubble" style="text-align:left;">
+          <div class="rsvp-intro-box">
+            Пожалуйста, ответьте на вопросы, которые подготовили <strong>${esc(config.couple.name1)}</strong> и <strong>${esc(config.couple.name2)}</strong>:
+          </div>
           <form class="rsvp-form" id="rsvp-form">
-            <div class="form-grid-2">
-              <div class="form-group">
-                <label class="field-label" for="guest-name">Ваше имя ${guest ? '(предзаполнено)' : '*'}</label>
-                <input type="text" id="guest-name" name="guestName" value="${guest ? esc(guest.name) : ''}" required />
-              </div>
-              ${plusOneHtml}
+            <div class="form-group">
+              <label class="field-label">Ваше имя *</label>
+              <input type="text" name="guestName" value="${guest ? esc(guest.name) : ''}" required />
             </div>
+            ${plusOneHtml}
             ${globalQuestions}
             ${customQuestions}
-            <div style="text-align:center;margin-top:6px;">
-              <button type="submit" class="btn" id="rsvp-submit-btn">${esc((sec.data && sec.data.buttonText) || 'Отправить ответ')}</button>
+            <div style="text-align:center;margin-top:8px;">
+              <button type="submit" class="btn" id="rsvp-submit-btn">Отправить ответ</button>
             </div>
             <div class="rsvp-status" id="rsvp-status"></div>
           </form>
@@ -272,64 +309,79 @@ function renderField(q, prefix, forceText) {
   const name = `${prefix}${q.id}`;
   const req = q.required ? 'required' : '';
   const type = forceText ? 'text' : q.type;
-
   if (type === 'select') {
     const opts = (q.options || []).map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
-    return `
-      <div class="form-group">
-        <label class="field-label">${esc(q.label)}${q.required ? ' *' : ''}</label>
-        <select name="${esc(name)}" ${req}>
-          <option value="">Выберите вариант...</option>
-          ${opts}
-        </select>
-      </div>`;
+    return `<div class="form-group"><label class="field-label">${esc(q.label)}${q.required ? ' *' : ''}</label><select name="${esc(name)}" ${req}><option value="">Выберите...</option>${opts}</select></div>`;
   }
   if (type === 'checkbox') {
-    const opts = (q.options || []).map(o => `
-      <label class="checkbox-option">
-        <input type="checkbox" name="${esc(name)}" value="${esc(o)}" />
-        <span>${esc(o)}</span>
-      </label>`).join('');
-    return `
-      <div class="form-group">
-        <label class="field-label">${esc(q.label)}</label>
-        <div class="checkbox-group">${opts}</div>
-      </div>`;
+    const opts = (q.options || []).map(o => `<label class="checkbox-option"><input type="checkbox" name="${esc(name)}" value="${esc(o)}" /><span>${esc(o)}</span></label>`).join('');
+    return `<div class="form-group"><label class="field-label">${esc(q.label)}</label><div class="checkbox-group">${opts}</div></div>`;
   }
-  return `
-    <div class="form-group">
-      <label class="field-label">${esc(q.label)}${q.required ? ' *' : ''}</label>
-      <input type="text" name="${esc(name)}" placeholder="Напишите ваш ответ..." ${req} />
-    </div>`;
+  return `<div class="form-group"><label class="field-label">${esc(q.label)}${q.required ? ' *' : ''}</label><input type="text" name="${esc(name)}" placeholder="Напишите ваш ответ..." ${req} /></div>`;
+}
+
+function initCurvedTimelineHeart() {
+  const wrap = document.getElementById('curved-timeline');
+  const svg = document.getElementById('timeline-svg');
+  const path = document.getElementById('timeline-path');
+  const heart = document.getElementById('timeline-heart');
+  if (!wrap || !svg || !path || !heart) return;
+
+  const totalLen = path.getTotalLength();
+  const update = () => {
+    const wrapRect = wrap.getBoundingClientRect();
+    const svgRect = svg.getBoundingClientRect();
+    const viewMid = window.innerHeight * 0.55;
+    let progress = (viewMid - wrapRect.top) / Math.max(1, wrapRect.height);
+    progress = Math.max(0, Math.min(1, progress));
+
+    const pt = path.getPointAtLength(progress * totalLen);
+    const xPos = svgRect.left - wrapRect.left + (pt.x / 120) * svgRect.width - wrapRect.width / 2;
+    const yPos = (pt.y / 800) * wrapRect.height;
+    heart.style.transform = `translate(${xPos}px, ${yPos}px)`;
+  };
+
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
 }
 
 function initCountdown(dateStr) {
   const target = new Date(dateStr).getTime();
-  const daysEl = document.getElementById('cd-days');
-  if (!daysEl || isNaN(target)) return;
-
+  const wEl = document.getElementById('cd-weeks');
+  if (!wEl || isNaN(target)) return;
   const update = () => {
     const diff = Math.max(0, target - Date.now());
-    document.getElementById('cd-days').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
-    document.getElementById('cd-hours').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
-    document.getElementById('cd-mins').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-    document.getElementById('cd-secs').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+    const weeks = Math.floor(diff / (86400000 * 7));
+    const days = Math.floor((diff % (86400000 * 7)) / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const mins = Math.floor((diff % 3600000) / 60000);
+    const secs = Math.floor((diff % 60000) / 1000);
+    wEl.textContent = String(weeks).padStart(2, '0');
+    document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+    document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+    document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+    document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
   };
   update();
   setInterval(update, 1000);
 }
 
 function initRsvpForm(config, guest, isPlusOne) {
+  const toggleBtn = document.getElementById('toggle-rsvp-btn');
+  const bubble = document.getElementById('rsvp-bubble');
+  if (toggleBtn && bubble) {
+    toggleBtn.addEventListener('click', () => bubble.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  }
+
   const form = document.getElementById('rsvp-form');
   if (!form) return;
-
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const btn = document.getElementById('rsvp-submit-btn');
     const status = document.getElementById('rsvp-status');
     btn.disabled = true;
     btn.textContent = 'Отправляем…';
-
     const fd = new FormData(form);
     const answers = {};
     (config.questions || []).forEach(q => {
@@ -337,11 +389,8 @@ function initRsvpForm(config, guest, isPlusOne) {
       answers[q.label] = q.type === 'checkbox' ? fd.getAll(key).join(', ') : (fd.get(key) || '');
     });
     if (guest && Array.isArray(guest.customQuestions)) {
-      guest.customQuestions.forEach(q => {
-        answers[`[Личный] ${q.label}`] = fd.get(`c_${q.id}`) || '';
-      });
+      guest.customQuestions.forEach(q => { answers[`[Личный] ${q.label}`] = fd.get(`c_${q.id}`) || ''; });
     }
-
     const payload = {
       timestamp: new Date().toLocaleString('ru-RU'),
       guestId: guest ? guest.id : 'common',
@@ -350,31 +399,25 @@ function initRsvpForm(config, guest, isPlusOne) {
       partnerName: fd.get('partnerName') || '',
       answers
     };
-
     try {
       if (!config.gasUrl) {
         status.className = 'rsvp-status show';
         status.style.background = '#e0f2fe';
         status.style.color = '#0369a1';
-        status.textContent = 'Спасибо! Ответ сформирован (укажите Web App URL в admin.html для сохранения в Google Таблицу).';
+        status.textContent = 'Ответ сформирован! Укажите Web App URL в admin.html для сохранения в Google Таблицу.';
       } else {
-        await fetch(config.gasUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
+        await fetch(config.gasUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         status.className = 'rsvp-status show';
         status.style.background = '#dcfce7';
         status.style.color = '#166534';
-        status.textContent = 'Спасибо! Ваш ответ успешно отправлен. Ждём встречи!';
+        status.textContent = 'Спасибо! Ваш ответ успешно отправлен.';
       }
       form.reset();
     } catch {
       status.className = 'rsvp-status show';
       status.style.background = '#fee2e2';
       status.style.color = '#991b1b';
-      status.textContent = 'Произошла ошибка при отправке. Попробуйте ещё раз чуть позже.';
+      status.textContent = 'Ошибка при отправке. Попробуйте позже.';
     } finally {
       btn.disabled = false;
       btn.textContent = 'Отправить ответ';
@@ -383,9 +426,5 @@ function initRsvpForm(config, guest, isPlusOne) {
 }
 
 function esc(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+  return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
